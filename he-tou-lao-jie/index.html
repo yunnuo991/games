@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<title>河头老街 · 唐山夜游</title>
+<title>运河老街 · 廊坊夜游</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
@@ -166,7 +166,7 @@ border-radius:99px;padding:9px 20px;font-weight:900;font-size:15px}
 <body>
 
 <header class="hud">
-  <div class="logo">河头老街<small>唐山 · 唐津运河 · 盛唐夜游</small></div>
+  <div class="logo">运河老街<small>廊坊 · 北运河 · 码头夜市</small></div>
   <div class="pill silver" id="silverPill"><span class="ic">🪙</span><span id="silverNum">0</span> 两</div>
   <div class="pill"><span class="ic">🍜</span><div class="meter"><i id="satBar"></i></div></div>
   <div class="pill"><span class="ic">😊</span><div class="meter"><i id="moodBar"></i></div></div>
@@ -202,7 +202,7 @@ function $(id){return document.getElementById(id)}
 function rnd(a,b){return a+Math.random()*(b-a)}
 function ri(a,b){return Math.floor(rnd(a,b+1))}
 function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
-var TITLES=[[0,"初来乍到"],[80,"运河游客"],[200,"老街常客"],[400,"河头贵客"],[700,"盛唐豪客"],[1100,"唐王座上宾"]];
+var TITLES=[[0,"初来乍到"],[80,"运河游客"],[200,"老街常客"],[400,"码头贵客"],[700,"运河豪客"],[1100,"漕帮大掌柜"]];
 function curTitle(){var t=TITLES[0][1];for(var i=0;i<TITLES.length;i++)if(S.spent>=TITLES[i][0])t=TITLES[i][1];return t}
 function renderHUD(pop){
   $("silverNum").textContent=S.silver;
@@ -284,7 +284,7 @@ $("soundBtn").addEventListener("click",function(){
   if(S.sound){ac();setAmbient(true);sfx("gong");toast("🎵 市集人声、流水、锣鼓都开啦");}
   else setAmbient(false);
 });
-/* ================= 精致 SVG 人物（唐装） ================= */
+/* ================= 精致 SVG 人物（古装） ================= */
 function personSVG(o){
   o=o||{};var robe=o.robe||"#c93a2e",trim=o.trim||"#f5c04e",skin=o.skin||"#ffd9b3",
   hair=o.hair||"#241408",female=!!o.female,h=o.h||96,w=h*.52;
@@ -300,7 +300,7 @@ function personSVG(o){
   var item="";
   if(o.item==="fan")item='<path d="M'+(w*.86)+' '+(h*.5)+' L'+(w*1.14)+' '+(h*.34)+' A'+(w*.34)+' '+(w*.34)+' 0 0 0 '+(w*.72)+' '+(h*.3)+' Z" fill="#fff3d6" stroke="'+trim+'" stroke-width="1.6"/><path d="M'+(w*.86)+' '+(h*.5)+' L'+(w*.94)+' '+(h*.33)+' M'+(w*.86)+' '+(h*.5)+' L'+(w*.8)+' '+(h*.32)+'" stroke="#c9962e" stroke-width="1.2"/>';
   if(o.item==="cup")item='<path d="M'+(w*.8)+' '+(h*.46)+' h'+(w*.2)+' l'+(-w*.04)+' '+(h*.09)+' h'+(-w*.12)+' Z" fill="#e8f4ff" stroke="#7ab" stroke-width="1.2"/>';
-  if(o.item==="lantern")item='<line x1="'+(w*.88)+'" y1="'+(h*.44)+'" x2="'+(w*.95)+'" y2="'+(h*.52)+'" stroke="#8a5a1e" stroke-width="2"/><ellipse cx="'+(w*.95)+'" cy="'+(h*.63)+'" rx="'+(w*.17)+'" ry="'+(h*.11)+'" fill="#ff5a3d"/><ellipse cx="'+(w*.95)+'" cy="'+(h*.63)+'" rx="'+(w*.09)+'" ry="'+(h*.11)+'" fill="#ff8a5e"/><text x="'+(w*.95)+'" y="'+(h*.665)+'" font-size="'+(h*.09)+'" text-anchor="middle" fill="#ffe9a8" font-weight="bold">唐</text>';
+  if(o.item==="lantern")item='<line x1="'+(w*.88)+'" y1="'+(h*.44)+'" x2="'+(w*.95)+'" y2="'+(h*.52)+'" stroke="#8a5a1e" stroke-width="2"/><ellipse cx="'+(w*.95)+'" cy="'+(h*.63)+'" rx="'+(w*.17)+'" ry="'+(h*.11)+'" fill="#ff5a3d"/><ellipse cx="'+(w*.95)+'" cy="'+(h*.63)+'" rx="'+(w*.09)+'" ry="'+(h*.11)+'" fill="#ff8a5e"/><text x="'+(w*.95)+'" y="'+(h*.665)+'" font-size="'+(h*.09)+'" text-anchor="middle" fill="#ffe9a8" font-weight="bold">运</text>';
   if(o.item==="scroll")item='<rect x="'+(w*.72)+'" y="'+(h*.4)+'" width="'+(w*.3)+'" height="'+(h*.2)+'" rx="3" fill="#fff3d6" stroke="#c9962e"/><path d="M'+(w*.78)+' '+(h*.46)+' h'+(w*.18)+' M'+(w*.78)+' '+(h*.52)+' h'+(w*.18)+'" stroke="#8a5a1e" stroke-width="1.6"/>';
   if(o.item==="abacus")item='<rect x="'+(w*.68)+'" y="'+(h*.44)+'" width="'+(w*.38)+'" height="'+(h*.16)+'" rx="3" fill="#6b4218"/><circle cx="'+(w*.78)+'" cy="'+(h*.5)+'" r="'+(w*.045)+'" fill="#ffd23d"/><circle cx="'+(w*.9)+'" cy="'+(h*.5)+'" r="'+(w*.045)+'" fill="#ffd23d"/><circle cx="'+(w*.84)+'" cy="'+(h*.56)+'" r="'+(w*.045)+'" fill="#fff3d6"/>';
   if(o.item==="rake")item='<line x1="'+(w*.84)+'" y1="'+(h*.34)+'" x2="'+(w*1.02)+'" y2="'+(h*.92)+'" stroke="#8a5a1e" stroke-width="3.4" stroke-linecap="round"/><path d="M'+(w*.9)+' '+(h*.92)+' h'+(w*.26)+' M'+(w*.94)+' '+(h*.92)+' v'+(h*.05)+' M'+(w*1.03)+' '+(h*.92)+' v'+(h*.05)+' M'+(w*1.12)+' '+(h*.92)+' v'+(h*.05)+'" stroke="#c9962e" stroke-width="2.4"/>';
@@ -365,7 +365,7 @@ function building(x,w,h,wall,roof,sign,floors){
   [x+18,x+w-18].forEach(function(lx){
     s+='<line x1="'+lx+'" y1="'+(448-96)+'" x2="'+lx+'" y2="'+(448-82)+'" stroke="#8a5a1e" stroke-width="2"/>'
       +'<ellipse cx="'+lx+'" cy="'+(448-64)+'" rx="15" ry="19" fill="#ff5a3d"/><ellipse cx="'+lx+'" cy="'+(448-64)+'" rx="8" ry="19" fill="#ff8a5e"/>'
-      +'<text x="'+lx+'" y="'+(448-57)+'" font-size="15" font-weight="bold" text-anchor="middle" fill="#ffe9a8">唐</text>'
+      +'<text x="'+lx+'" y="'+(448-57)+'" font-size="15" font-weight="bold" text-anchor="middle" fill="#ffe9a8">运</text>'
       +'<path d="M'+lx+' '+(448-45)+' v14" stroke="#f5c04e" stroke-width="2.4"/>';
   });
   return s;
@@ -434,13 +434,13 @@ function buildScene(){
     s+='<line x1="2330" y1="190" x2="'+cx+'" y2="'+cy+'" stroke="rgba(245,192,78,.55)" stroke-width="2.4"/>'
       +'<rect x="'+(cx-15)+'" y="'+(cy-4)+'" width="30" height="26" rx="8" fill="'+["#e2483d","#37c8b4","#ffb03d","#ff5d8f"][k%4]+'" stroke="#ffe9a8" stroke-width="1.6"/>'
       +'<rect x="'+(cx-9)+'" y="'+(cy+1)+'" width="18" height="12" rx="3" fill="#fff3d6" opacity=".9"/>';}
-  s+='</g><circle cx="2330" cy="190" r="17" fill="#ffd23d"/><text x="2330" y="197" font-size="17" font-weight="bold" text-anchor="middle" fill="#7a2c10">唐</text></g>';
+  s+='</g><circle cx="2330" cy="190" r="17" fill="#ffd23d"/><text x="2330" y="197" font-size="17" font-weight="bold" text-anchor="middle" fill="#7a2c10">运</text></g>';
   /* 建筑群 */
   var B=[
-   [360,210,215,"#6e3a1c","#2e4a4a","柿集",2],[600,190,255,"#7a4420","#571f2e","茶楼",3],
-   [820,230,285,"#6e3a1c","#2e4a4a","呔商宴",3],[1080,180,225,"#7a4420","#3a2c5e","酒肆",2],
-   [1420,240,240,"#6e3a1c","#571f2e","梨园",2],[1690,200,270,"#7a4420","#2e4a4a","投壶",3],
-   [1920,190,225,"#6e3a1c","#3a2c5e","锦鲤",2],[2440,230,300,"#571f2e","#7a1408","唐王东征",3]];
+   [360,210,215,"#6e3a1c","#2e4a4a","香河集",2],[600,190,255,"#7a4420","#571f2e","茶楼",3],
+   [820,230,285,"#6e3a1c","#2e4a4a","运河宴",3],[1080,180,225,"#7a4420","#3a2c5e","酒肆",2],
+   [1420,240,240,"#6e3a1c","#571f2e","戏楼",2],[1690,200,270,"#7a4420","#2e4a4a","投壶",3],
+   [1920,190,225,"#6e3a1c","#3a2c5e","锦鲤",2],[2440,230,300,"#571f2e","#7a1408","漕运传奇",3]];
   B.forEach(function(b){s+=building(b[0],b[1],b[2],b[3],b[4],b[5],b[6])});
   /* 晒谷场（左侧） */
   s+='<g><rect x="0" y="392" width="350" height="56" fill="#8a5a2a"/><rect x="0" y="392" width="350" height="10" fill="#c9962e" opacity=".5"/>';
@@ -450,7 +450,7 @@ function buildScene(){
       +'<path d="M'+(g[0]-g[2]*.3)+' '+g[1]+' Q'+g[0]+' '+(g[1]-g[2]*1.05)+' '+(g[0]+g[2]*.3)+' '+g[1]+'" stroke="#ffd23d" stroke-width="2.4" fill="none"/>';});
   s+='<ellipse cx="128" cy="436" rx="42" ry="11" fill="#c9962e"/><ellipse cx="128" cy="432" rx="36" ry="9" fill="#f5c04e"/>'
     +'<ellipse cx="238" cy="440" rx="36" ry="10" fill="#c9962e"/><ellipse cx="238" cy="436" rx="30" ry="8" fill="#ffd23d"/>'
-    /* 柿子树 */
+    /* 老槐树 */
     +'<path d="M322 448 Q314 380 300 340 M314 392 Q282 362 256 356 M316 378 Q344 348 356 322" stroke="#3a2410" stroke-width="10" fill="none" stroke-linecap="round"/>'
     +'<circle cx="268" cy="344" r="42" fill="#7a2c10" opacity=".85"/><circle cx="330" cy="318" r="48" fill="#8a3414" opacity=".85"/><circle cx="362" cy="356" r="36" fill="#7a2c10" opacity=".85"/>';
   for(var pi=0;pi<26;pi++)s+='<circle cx="'+rnd(238,392)+'" cy="'+rnd(282,382)+'" r="'+rnd(6,9.5)+'" fill="#ff7a2a"/><circle cx="'+rnd(238,392)+'" cy="'+rnd(282,382)+'" r="3" fill="#ffb03d"/>';
@@ -460,7 +460,7 @@ function buildScene(){
     +'<rect x="1352" y="318" width="12" height="88" fill="#8a1408"/><rect x="1626" y="318" width="12" height="88" fill="#8a1408"/>'
     +'<path d="M1328 322 Q1495 272 1662 322 Q1600 300 1495 300 Q1390 300 1328 322 Z" fill="#7a1408"/>'
     +'<rect x="1408" y="292" width="174" height="34" rx="6" fill="#571f0c" stroke="#f5c04e" stroke-width="2.4"/>'
-    +'<text x="1495" y="317" font-size="23" font-weight="bold" letter-spacing="6" text-anchor="middle" fill="#ffe9a8">盛唐梨园</text>'
+    +'<text x="1495" y="317" font-size="23" font-weight="bold" letter-spacing="6" text-anchor="middle" fill="#ffe9a8">运河戏台</text>'
     +'<path d="M1364 330 q30 40 0 74 M1626 330 q-30 40 0 74" stroke="#c93a2e" stroke-width="14" fill="none" opacity=".9"/></g>';
   /* 石桥 */
   s+='<g><path d="M1960 470 Q2085 392 2210 470 L2210 492 Q2085 424 1960 492 Z" fill="#8a7a6e"/>'
@@ -468,11 +468,11 @@ function buildScene(){
   for(var bi=0;bi<=8;bi++){var bt=bi/8,bx=1960+250*bt,by=470-78*Math.sin(Math.PI*bt);
     s+='<rect x="'+(bx-4)+'" y="'+(by-26)+'" width="8" height="26" fill="#a89880"/><circle cx="'+bx+'" cy="'+(by-30)+'" r="6" fill="#c9b8a0"/>';}
   s+='</g>';
-  /* 唐字灯柱 */
+  /* 运字灯柱 */
   [420,760,1120,1560,1880,2220,2560].forEach(function(lx){
     s+='<rect x="'+(lx-5)+'" y="330" width="10" height="118" fill="#3a2410"/>'
       +'<rect x="'+(lx-17)+'" y="282" width="34" height="52" rx="7" fill="#c93a2e" stroke="#f5c04e" stroke-width="2.4"/>'
-      +'<text x="'+lx+'" y="319" font-size="27" font-weight="bold" text-anchor="middle" fill="#ffe9a8">唐</text>'
+      +'<text x="'+lx+'" y="319" font-size="27" font-weight="bold" text-anchor="middle" fill="#ffe9a8">运</text>'
       +'<circle cx="'+lx+'" cy="308" r="34" fill="#ff8a5e" opacity=".2"/>';
   });
   /* 灯笼天街 */
@@ -497,21 +497,21 @@ function buildScene(){
   /* 荷叶锦鲤 */
   for(var hi=0;hi<16;hi++){var hx=rnd(60,2620),hy=rnd(492,548);
     s+='<path d="M'+hx+' '+hy+' a17 7 0 1 1 24 3 l-12 -3 Z" fill="#1d6b4a" opacity=".9"/>';}
-  return '<svg class="bg" viewBox="0 0 2680 560" preserveAspectRatio="none" aria-label="河头老街夜景全景">'+s+'</svg>';
+  return '<svg class="bg" viewBox="0 0 2680 560" preserveAspectRatio="none" aria-label="廊坊运河老街夜景全景">'+s+'</svg>';
 }
 /* ================= NPC 数据 ================= */
 var NPCS={
- libai:{name:"李白",role:"诗仙 · 酒肆雅座",desc:"「举杯邀明月，对影成三人。」对上诗仙的诗句，赏银大大的有！",
+ libai:{name:"运河诗人",role:"对诗 · 酒肆雅座",desc:"「一河通南北，千里共月明。」对上诗人的诗句，赏银大大的有！",
    fig:{robe:"#e8e0d0",trim:"#37c8b4",item:"cup",beard:true},x:43.5,line:"好诗！当浮一大白！",reward:26},
- zhuangyuan:{name:"状元郎",role:"新科状元 · 梨园门口",desc:"状元郎摆下考题擂台，答对一题赏银，答错也不罚，图个热闹。",
+ zhuangyuan:{name:"香河秀才",role:"赶考秀才 · 戏楼门口",desc:"秀才摆下考题擂台，考的都是廊坊运河的学问，答对赏银，答错不罚。",
    fig:{robe:"#c93a2e",trim:"#f5c04e",item:"scroll",hat:true},x:52.5,line:"阁下才学，佩服佩服！",reward:22},
  shu:{name:"说书先生",role:"成语接龙 · 茶楼",desc:"惊堂木一拍：「接得上我的成语，银子就是你的！」",
    fig:{robe:"#3a2c5e",trim:"#f5c04e",item:"fan"},x:27.5,line:"接得妙！满堂喝彩！",reward:20},
  niangzi:{name:"卖花小娘子",role:"猜拳 · 灯笼天街",desc:"提着花篮的小娘子笑盈盈：「客官，猜拳赢了我，这篮花和银子都归你。」",
    fig:{robe:"#ff5d8f",trim:"#ffe9a8",skirt:"#c93a6e",female:true,item:"lantern"},x:62.5,line:"哎呀，客官好手气！",reward:18},
- hushang:{name:"胡商阿卜杜",role:"讨价还价 · 老车柿集",desc:"西域胡商的摊子上全是宝贝，把价砍下来，转手就能赚差价。",
+ hushang:{name:"商帮周掌柜",role:"讨价还价 · 香河集市",desc:"南来北往的商帮掌柜，摊子上全是运河运来的宝贝，砍下价来转手赚差价。",
    fig:{robe:"#1d6b6b",trim:"#f5c04e",item:"abacus",beard:true},x:19.5,line:"朋友，你太会做生意了！",reward:24},
- nongfu:{name:"老农伯",role:"晒谷场 · 柿子树下",desc:"「后生，帮老汉翻翻谷子，工钱少不了你的。」",
+ nongfu:{name:"老农伯",role:"晒谷场 · 老槐树下",desc:"「后生，帮老汉翻翻谷子，工钱少不了你的。」",
    fig:{robe:"#6e5a2a",trim:"#e8a13a",item:"rake"},x:9.5,line:"好后生！谷子晒得匀！",reward:16}
 };
 var QUIZ={
@@ -522,11 +522,11 @@ var QUIZ={
   {q:"「朝辞白帝彩云间，」下一句是？",opts:["千里江陵一日还","两岸猿声啼不住","轻舟已过万重山","孤帆远影碧空尽"],a:0},
   {q:"「桃花潭水深千尺，」下一句是？",opts:["不及汪伦送我情","忽闻岸上踏歌声","李白乘舟将欲行","唯见长江天际流"],a:0}],
  zhuangyuan:[
-  {q:"唐朝的都城是哪里？",opts:["长安","洛阳","汴京","临安"],a:0},
-  {q:"「唐三彩」最常见的三种颜色是？",opts:["黄、绿、白","红、蓝、黑","青、紫、灰","金、银、铜"],a:0},
-  {q:"唐太宗李世民的年号是？",opts:["贞观","开元","永徽","天宝"],a:0},
-  {q:"我国古代四大发明中，唐朝时已广泛用于航海的是？",opts:["指南针","造纸术","印刷术","火药"],a:0},
-  {q:"「大唐西市」里最出名的外国商人来自？",opts:["波斯与大食","东瀛","高丽","天竺"],a:0}],
+  {q:"京杭大运河流经廊坊香河一带的是哪一段？",opts:["北运河","南运河","通惠河","永定河"],a:0},
+  {q:"廊坊地处北京与天津之间，被称作什么？",opts:["京津走廊","京广走廊","冀东走廊","京沪走廊"],a:0},
+  {q:"廊坊香河最出名的小吃是？",opts:["香河肉饼","肉夹馍","驴肉火烧","煎饼果子"],a:0},
+  {q:"古代经运河把粮食运往京城，叫什么？",opts:["漕运","海运","盐运","茶马古道"],a:0},
+  {q:"香河、大厂、三河合称廊坊的什么？",opts:["北三县","南三县","东三县","运河三镇"],a:0}],
  shu:[
   {q:"成语接龙：「一心一意」→ 下一个？",opts:["意气风发","三心二意","心花怒放","一目十行"],a:0},
   {q:"成语接龙：「马到成功」→ 下一个？",opts:["功成名就","一马当先","成千上万","功亏一篑"],a:0},
@@ -551,14 +551,14 @@ function addAff(id){S.aff[id]=(S.aff[id]||0)+1;save();}
 /* ================= 场景挂载 ================= */
 var HOTSPOTS=[
  {x:6.7,y:52,tab:"grain",t:"🌾 晒谷场",s:"帮忙赚工钱"},
- {x:20.9,y:40,tab:"fun",t:"🍅 老车柿集",s:"娱乐 · 锦鲤池"},
- {x:36.6,y:34,tab:"food",t:"🍜 呔商宴",s:"水上市集吃饭"},
- {x:55.8,y:44,tab:"show",t:"🎭 盛唐梨园",s:"大众演出免费"},
+ {x:20.9,y:40,tab:"fun",t:"🥮 香河集市",s:"娱乐 · 锦鲤池"},
+ {x:36.6,y:34,tab:"food",t:"🍜 运河宴",s:"水上市集吃饭"},
+ {x:55.8,y:44,tab:"show",t:"🎭 运河戏台",s:"大众演出免费"},
  {x:66.8,y:36,tab:"game",t:"🎯 投壶套圈",s:"游戏赢银两"},
  {x:77.8,y:46,tab:"water",t:"⛵ 运河码头",s:"坐画舫游河"},
- {x:95.3,y:32,tab:"vip",t:"👑 唐王东征",s:"VIP 特别演出",vip:true}
+ {x:95.3,y:32,tab:"vip",t:"👑 漕运传奇",s:"VIP 特别演出",vip:true}
 ];
-var ZONES=[[6.7,"晒 谷 场"],[20.9,"老 车 柿 集"],[36.6,"水 上 市 集"],[55.8,"盛 唐 广 场"],[66.8,"游 戏 街"],[82,"唐 津 运 河"],[95.3,"贵 宾 剧 场"]];
+var ZONES=[[6.7,"晒 谷 场"],[20.9,"香 河 集 市"],[36.6,"水 上 市 集"],[55.8,"运 河 广 场"],[66.8,"游 戏 街"],[82,"北 运 河"],[95.3,"贵 宾 剧 场"]];
 function mountScene(){
   var p=$("panorama"),html=buildScene();
   ZONES.forEach(function(z){html+='<div class="zone-label" style="left:'+z[0]+'%;top:9%">'+z[1]+'</div>';});
@@ -583,11 +583,11 @@ function mountScene(){
   if(moon)moon.addEventListener("click",function(){
     moonClicks++;sfx("pop");
     clearTimeout(moonTimer);moonTimer=setTimeout(function(){moonClicks=0},2600);
-    if(moonClicks>=5){moonClicks=0;fireworksShow("🌕 月圆之夜 · 烟花庆典","连点月亮的彩蛋被你发现啦！河头老街为你放一场烟花雨 🎆");bump(0,15);}
+    if(moonClicks>=5){moonClicks=0;fireworksShow("🌕 月圆之夜 · 烟花庆典","连点月亮的彩蛋被你发现啦！运河老街为你放一场烟花雨 🎆");bump(0,15);}
     else if(moonClicks===3)toast("🌕 月亮好像眨了眨眼……再点两下试试？");
   });
   /* NPC 随机冒泡 */
-  var lines=["客官，来玩呀！","今晚打铁花可好看了！","银子赚够了去坐画舫！","呔商宴的棋子烧饼绝了！","锦鲤池里有金鲤哦…"];
+  var lines=["客官，来玩呀！","今晚打铁花可好看了！","银子赚够了去坐画舫！","香河肉饼绝了！","锦鲤池里有金鲤哦…"];
   setInterval(function(){
     var ids=Object.keys(NPCS),id=pick(ids),fig=$("fig-"+id),bub=$("bub-"+id);
     if(!fig||fig.classList.contains("talk"))return;
@@ -623,16 +623,16 @@ function goTab(tab){
     host.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function panelHome(){
-  return '<h2>🏮 夜游河头老街</h2><div class="sub">唐山丰南 · 唐津运河两岸的盛唐夜游。玩法就一条：<b>和 NPC 互动赚银两 → 花银两吃喝玩乐看演出</b>，花得越多称号越尊贵。左右滑动上面的全景，点招牌、点人物都能进。</div>'
+  return '<h2>🏮 夜游运河老街</h2><div class="sub">廊坊香河 · 北运河码头边的老街夜市，京杭大运河的烟火气全在这儿。玩法就一条：<b>和 NPC 互动赚银两 → 花银两吃喝玩乐看演出</b>，花得越多称号越尊贵。左右滑动上面的全景，点招牌、点人物都能进。</div>'
   +'<div class="grid">'
-  +'<div class="card"><div class="big">🎎</div><h3>先赚钱</h3><p>李白对诗、状元考题、成语接龙、猜拳、砍价、晒谷</p><button class="buy" onclick="goTab(\'npc\')">找 NPC 互动</button></div>'
-  +'<div class="card"><div class="big">🍜</div><h3>再花钱</h3><p>呔商宴、水上市集、画舫游河、VIP 打铁花</p><button class="buy" onclick="goTab(\'food\')">去吃饭</button></div>'
-  +'<div class="card"><div class="big">👑</div><h3>终极目标</h3><p>累计消费 1100 两，成为「唐王座上宾」</p><button class="buy ghost" onclick="goTab(\'vip\')">看 VIP 演出</button></div>'
+  +'<div class="card"><div class="big">🎎</div><h3>先赚钱</h3><p>运河诗人对诗、秀才考题、成语接龙、猜拳、砍价、晒谷</p><button class="buy" onclick="goTab(\'npc\')">找 NPC 互动</button></div>'
+  +'<div class="card"><div class="big">🍜</div><h3>再花钱</h3><p>运河宴、水上市集、画舫游河、VIP 打铁花</p><button class="buy" onclick="goTab(\'food\')">去吃饭</button></div>'
+  +'<div class="card"><div class="big">👑</div><h3>终极目标</h3><p>累计消费 1100 两，成为「漕帮大掌柜」</p><button class="buy ghost" onclick="goTab(\'vip\')">看 VIP 演出</button></div>'
   +'</div><div class="msg">💡 彩蛋：连点天上的月亮 5 下有惊喜；锦鲤池里藏着金鲤。</div>';
 }
 /* ================= NPC 互动 ================= */
 function panelNPC(){
-  var html='<h2>🎎 NPC 互动 · 赚银两</h2><div class="sub">老街上的唐装 NPC 个个有绝活，互动赢了就赏银，好感度攒满还有额外红包。</div>';
+  var html='<h2>🎎 NPC 互动 · 赚银两</h2><div class="sub">老街上的古装 NPC 个个有绝活，互动赢了就赏银，好感度攒满还有额外红包。</div>';
   Object.keys(NPCS).forEach(function(id){
     var n=NPCS[id];
     html+='<div class="npc-row"><div class="fig">'+personSVG(Object.assign({h:92},n.fig))+'</div>'
@@ -665,9 +665,9 @@ function startNPC(id){
     return;
   }
   if(id==="hushang"){
-    var goods=pick([["波斯琉璃盏",120],["西域葡萄美酒",90],["大食香料包",80],["胡旋舞铜铃",70],["夜光杯一对",110]]);
+    var goods=pick([["景泰蓝摆件",120],["苏杭丝绸一匹",90],["景德镇瓷瓶",80],["扬州漆器盒",70],["龙泉青瓷一对",110]]);
     window._haggle={name:goods[0],price:goods[1],floor:Math.round(goods[1]*.45),rounds:0};
-    npcStage('<div class="q">🧔 胡商捧出「'+goods[0]+'」：「朋友，好东西！只要 <b style="color:#ffd23d">'+goods[1]+' 两</b>！」<br><span style="font-size:14px;color:var(--dim)">砍得越低，转手赚得越多。砍太狠他会生气收摊哦。</span></div>'
+    npcStage('<div class="q">🧔 周掌柜捧出「'+goods[0]+'」：「朋友，好东西！只要 <b style="color:#ffd23d">'+goods[1]+' 两</b>！」<br><span style="font-size:14px;color:var(--dim)">砍得越低，转手赚得越多。砍太狠他会生气收摊哦。</span></div>'
       +'<div class="opts"><button onclick="haggle(0.85)">小砍一刀（-15%）</button>'
       +'<button onclick="haggle(0.65)">狠砍（-35%）</button>'
       +'<button onclick="haggle(0.45)">对半砍！</button>'
@@ -706,12 +706,12 @@ function haggle(f){
   var offer=Math.round(h.price*f);
   if(offer<h.floor||(h.rounds>=3&&Math.random()<.45)){
     sfx("no");window._haggle=null;
-    $("hgMsg").innerHTML="🧔💢 胡商把宝贝一收：「朋友，这个价我亏本啦，不卖了不卖了！」<br>"
+    $("hgMsg").innerHTML="🧔💢 周掌柜把宝贝一收：「朋友，这个价我亏本啦，不卖了不卖了！」<br>"
       +'<button class="buy" style="width:auto;margin-top:8px;padding:9px 22px" onclick="startNPC(\'hushang\')">换个宝贝再砍</button>';
     return;
   }
   h.price=offer;sfx("pop");
-  $("hgMsg").innerHTML="🧔 胡商咬咬牙：「行行行，<b style='color:#ffd23d'>"+offer+" 两</b>，不能再低啦！」转手价约 "+Math.round(offer*1.7)+" 两。";
+  $("hgMsg").innerHTML="🧔 周掌柜咬咬牙：「行行行，<b style='color:#ffd23d'>"+offer+" 两</b>，不能再低啦！」转手价约 "+Math.round(offer*1.7)+" 两。";
 }
 function haggleDeal(){
   var h=window._haggle;if(!h)return;
@@ -724,17 +724,17 @@ function haggleDeal(){
 
 /* ================= 吃饭 ================= */
 var FOODS=[
- {e:"🍜",n:"唐山棋子烧饼",p:12,sat:16,mood:6,d:"外皮酥脆、肉馅多汁，河头老街头号小吃"},
- {e:"🦐",n:"运河河鲜锅",p:38,sat:34,mood:12,d:"唐津运河现捞河虾小鱼，鲜掉眉毛"},
+ {e:"🍜",n:"香河肉饼",p:12,sat:16,mood:6,d:"皮薄馅大、层层酥香，廊坊香河头号名吃"},
+ {e:"🦐",n:"运河河鲜锅",p:38,sat:34,mood:12,d:"北运河现捞河虾小鱼，鲜掉眉毛"},
  {e:"🍢",n:"水上市集烤串",p:18,sat:18,mood:10,d:"坐在船边撸串，烟火气拉满"},
- {e:"🥟",n:"呔商宴蒸饺",p:24,sat:26,mood:9,d:"皮薄馅大，蘸醋一口一个"},
+ {e:"🥟",n:"大厂蒸饺",p:24,sat:26,mood:9,d:"皮薄馅大，蘸醋一口一个"},
  {e:"🍧",n:"冰镇酸梅汤",p:8,sat:6,mood:12,d:"逛累了来一碗，透心凉"},
- {e:"🍰",n:"柿子流心糕",p:15,sat:12,mood:14,d:"老车柿集限定，软糯香甜"},
- {e:"🍗",n:"盛唐烤全羊（拼桌）",p:66,sat:55,mood:20,d:"贵客才点得起的排面菜"},
+ {e:"🍗",n:"三河小熏鸡",p:15,sat:12,mood:14,d:"三河老字号，熏香入骨、越嚼越香"},
+ {e:"🥩",n:"大厂肥牛宴（拼桌）",p:66,sat:55,mood:20,d:"贵客才点得起的排面菜"},
  {e:"🍵",n:"茶楼茉莉香片",p:10,sat:4,mood:10,d:"听着说书喝茶，慢悠悠"}
 ];
 function panelFood(){
-  return '<h2>🍜 吃饭 · 呔商宴 & 水上市集</h2><div class="sub">花银两点菜，伙计现做现上。吃饱了心情好，逛街都有劲儿。当前饱食度 '+Math.round(S.sat)+'%，心情 '+Math.round(S.mood)+'%。</div>'
+  return '<h2>🍜 吃饭 · 运河宴 & 水上市集</h2><div class="sub">花银两点菜，伙计现做现上。吃饱了心情好，逛街都有劲儿。当前饱食度 '+Math.round(S.sat)+'%，心情 '+Math.round(S.mood)+'%。</div>'
    +'<div class="grid">'+FOODS.map(function(f,i){
      return '<div class="card"><div class="big" id="food-'+i+'">'+f.e+'</div><h3>'+f.n+'</h3><p>'+f.d+'<br>饱食 +'+f.sat+' · 心情 +'+f.mood+'</p>'
        +'<button class="buy" onclick="eatFood('+i+',this)">'+f.p+' 两 · 来一份</button></div>';}).join("")
@@ -748,7 +748,7 @@ function eatFood(i,btn){
   setTimeout(function(){
     el.classList.remove("steam");btn.disabled=false;btn.textContent=f.p+" 两 · 再来一份";
     bump(f.sat,f.mood);sfx("eat");
-    $("foodMsg").innerHTML="😋 「"+f.n+"」上桌啦！"+pick(["香气扑鼻，邻桌都馋哭了。","伙计吆喝：客官慢用！","吃得满嘴油光，幸福感爆棚。","唐装小姐姐路过都多看了一眼。"]);
+    $("foodMsg").innerHTML="😋 「"+f.n+"」上桌啦！"+pick(["香气扑鼻，邻桌都馋哭了。","伙计吆喝：客官慢用！","吃得满嘴油光，幸福感爆棚。","古装小姐姐路过都多看了一眼。"]);
     if(S.sat>=98)toast("🐷 饱食度拉满！再吃就要扶墙走啦");
   },900);
 }
@@ -787,7 +787,7 @@ function stopTiming(){
   var p=t.pos,msg=$("timMsg");
   if(p>=t.goldL&&p<=t.goldL+12){
     sfx("win");earn(45,t.kind==="ring"?"套圈大奖":"投壶壶耳");bump(0,10);
-    msg.innerHTML=t.kind==="ring"?"🎉 正中金圈！套中了最大的唐三彩马，摊主含泪赔付 45 两！":"🎉 箭入壶耳！满堂喝彩，赏银 45 两！";
+    msg.innerHTML=t.kind==="ring"?"🎉 正中金圈！套中了最大的景泰蓝摆件，摊主含泪赔付 45 两！":"🎉 箭入壶耳！满堂喝彩，赏银 45 两！";
   }else if(p>=t.goldL-13&&p<=t.goldL+25){
     sfx("coin");earn(16,t.kind==="ring"?"套圈小奖":"投壶入壶");bump(0,5);
     msg.innerHTML=t.kind==="ring"?"⭕ 套中个小瓷瓶，折银 16 两，不亏！":"🏺 箭稳稳入壶，赏 16 两！";
@@ -814,18 +814,18 @@ function answerRiddle(btn,i){
 
 /* ================= 娱乐 ================= */
 function panelFun(){
-  return '<h2>🎡 娱乐 · 老车柿集 & 锦鲤池</h2><div class="sub">买柿子、许愿、打卡拍照，老街的快乐不重样。</div>'
+  return '<h2>🎡 娱乐 · 香河集市 & 锦鲤池</h2><div class="sub">赶大集、许愿、打卡拍照，老街的快乐不重样。</div>'
   +'<div class="grid">'
-  +'<div class="card"><div class="big">🍅</div><h3>老车柿集</h3><p>柿子红了，买一筐柿饼带回家（心情 +12）</p><button class="buy" onclick="buyPersimmon()">14 两 · 买柿饼</button></div>'
+  +'<div class="card"><div class="big">🍅</div><h3>香河集市</h3><p>赶大集啦，买一盒香河肉饼带回家（心情 +12）</p><button class="buy" onclick="buyPersimmon()">14 两 · 买肉饼</button></div>'
   +'<div class="card"><div class="big">🐠</div><h3>锦鲤池许愿</h3><p>投一枚银子许愿，听说池里有金鲤…</p><button class="buy" onclick="koiWish()">6 两 · 许个愿</button></div>'
-  +'<div class="card"><div class="big">📸</div><h3>唐字灯柱打卡</h3><p>网红机位！拍一张盛唐大片（心情 +10）</p><button class="buy" onclick="photoSpot()">10 两 · 拍照</button></div>'
+  +'<div class="card"><div class="big">📸</div><h3>运字灯柱打卡</h3><p>网红机位！拍一张运河大片（心情 +10）</p><button class="buy" onclick="photoSpot()">10 两 · 拍照</button></div>'
   +'<div class="card"><div class="big">🎠</div><h3>运河摩天轮</h3><p>升到最高处，整条老街尽收眼底（心情 +18）</p><button class="buy" onclick="ferris()">30 两 · 坐一圈</button></div>'
   +'</div><div class="msg" id="funMsg"></div>';
 }
 function buyPersimmon(){
-  if(!spend(14,"娱乐 · 老车柿集柿饼"))return;
+  if(!spend(14,"娱乐 · 香河集市肉饼"))return;
   bump(8,12);sfx("eat");
-  $("funMsg").innerHTML="🍅 柿饼软糯流心，摊主大娘又塞了两个鲜柿子：「后生，柿柿如意！」";
+  $("funMsg").innerHTML="🥮 肉饼层层酥香，摊主大娘又塞了两个：「后生，趁热吃，香着呢！」";
 }
 function koiWish(){
   if(!spend(6,"娱乐 · 锦鲤池许愿"))return;
@@ -841,10 +841,10 @@ function koiWish(){
   save();
 }
 function photoSpot(){
-  if(!spend(10,"娱乐 · 唐字灯柱打卡"))return;
+  if(!spend(10,"娱乐 · 运字灯柱打卡"))return;
   var f=$("flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go");
   sfx("shutter");bump(0,10);S.photo++;save();
-  $("funMsg").innerHTML="📸 咔嚓！唐字灯柱+灯笼天街同框，这张发朋友圈必火（已打卡 "+S.photo+" 张）。";
+  $("funMsg").innerHTML="📸 咔嚓！运字灯柱+灯笼天街同框，这张发朋友圈必火（已打卡 "+S.photo+" 张）。";
 }
 function ferris(){
   if(!spend(30,"娱乐 · 运河摩天轮"))return;
@@ -853,17 +853,17 @@ function ferris(){
     '<div class="boat-scene"><div style="position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center">'
     +'<div style="font-size:130px;animation:spinSlow 14s linear infinite;display:inline-block">🎡</div>'
     +'<div style="font-size:44px;margin-top:-26px">🏮🌉🏮</div></div>'
-    +'<div class="ov-caption">缓缓升到最高处——唐津运河像一条金带子，<br>整条河头老街灯火通明，美得不像话 ✨</div></div>'
+    +'<div class="ov-caption">缓缓升到最高处——北运河像一条金带子，<br>整条运河老街灯火通明，美得不像话 ✨</div></div>'
     +'<style>@keyframes spinSlow{to{transform:rotate(360deg)}}</style>');
   sfx("win");
 }
 
 /* ================= 水上游玩 ================= */
 function panelWater(){
-  return '<h2>⛵ 水上游玩 · 唐津运河</h2><div class="sub">夜游运河是河头老街的灵魂：画舫缓行、花船巡游，两岸灯火倒映水中。</div>'
+  return '<h2>⛵ 水上游玩 · 北运河</h2><div class="sub">夜游北运河是运河老街的灵魂：画舫缓行、花船巡游，两岸灯火倒映水中。</div>'
   +'<div class="grid">'
   +'<div class="card"><div class="big">🛶</div><h3>画舫游河</h3><p>乘画舫巡游运河，听船娘唱小曲（心情 +16）</p><button class="buy" onclick="boatRide(false)">36 两 · 上船</button></div>'
-  +'<div class="card"><div class="big">🌸</div><h3>花船巡游 VIP 舱</h3><p>鲜花簇拥的花船，船头有唐装舞姬献舞（心情 +26）</p><button class="buy" onclick="boatRide(true)">88 两 · 登花船</button></div>'
+  +'<div class="card"><div class="big">🌸</div><h3>花船巡游 VIP 舱</h3><p>鲜花簇拥的花船，船头有古装舞姬献舞（心情 +26）</p><button class="buy" onclick="boatRide(true)">88 两 · 登花船</button></div>'
   +'<div class="card"><div class="big">🏮</div><h3>放河灯</h3><p>写下心愿放一盏河灯，漂向运河深处（心情 +9）</p><button class="buy" onclick="riverLantern()">9 两 · 放河灯</button></div>'
   +'</div><div class="msg" id="waterMsg"></div>';
 }
@@ -872,7 +872,7 @@ function boatStripSVG(){
   for(var rep=0;rep<2;rep++){
     var off=rep*1600;
     var B=[[60,200,170,"#6e3a1c","食"],[280,170,215,"#7a4420","茶"],[500,220,185,"#571f2e","戏"],
-           [780,180,230,"#6e3a1c","酒"],[1010,210,195,"#3a2c5e","锦"],[1280,190,220,"#7a4420","唐"]];
+           [780,180,230,"#6e3a1c","酒"],[1010,210,195,"#3a2c5e","锦"],[1280,190,220,"#7a4420","运"]];
     B.forEach(function(b){
       var x=off+b[0],w=b[1],h=b[2],y=320-h;
       s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+b[3]+'"/>'
@@ -921,8 +921,8 @@ function panelVIP(){
   return '<h2>👑 VIP 特别演出</h2><div class="sub">贵宾剧场的王牌节目，银两买票、贵宾席就座。攒够银子一定要看一次打铁花！</div>'
   +'<div class="grid">'
   +'<div class="card" style="border-color:#ffd23d"><div class="big">🎇</div><h3>打铁花</h3><p>1600℃ 铁水泼洒成漫天金雨，非遗绝技（心情 +30）</p><button class="buy" onclick="ironFlower()">120 两 · 贵宾票</button></div>'
-  +'<div class="card" style="border-color:#ffd23d"><div class="big">⚔️</div><h3>《唐王东征》实景演出</h3><p>唐王李世民东征高句丽，战马嘶鸣、旌旗蔽空（心情 +34）</p><button class="buy" onclick="tangKing()">160 两 · 贵宾票</button></div>'
-  +'<div class="card"><div class="big">💃</div><h3>《霓裳羽衣舞》</h3><p>杨贵妃同款，贵宾茶座边品茶边看（心情 +22）</p><button class="buy" onclick="neonDance()">80 两 · 茶座票</button></div>'
+  +'<div class="card" style="border-color:#ffd23d"><div class="big">⚔️</div><h3>《漕运传奇》实景演出</h3><p>千里漕船通达京师，码头号子、旌旗蔽空（心情 +34）</p><button class="buy" onclick="tangKing()">160 两 · 贵宾票</button></div>'
+  +'<div class="card"><div class="big">💃</div><h3>《水袖船娘舞》</h3><p>运河船娘同款，贵宾茶座边品茶边看（心情 +22）</p><button class="buy" onclick="neonDance()">80 两 · 茶座票</button></div>'
   +'</div><div class="msg">当前银两 '+S.silver+' 两 · 累计消费 '+S.spent+' 两 · 称号「'+curTitle()+'」</div>';
 }
 function ironFlower(){
@@ -937,30 +937,30 @@ function ironFlower(){
   sfx("gong");sfx("crackle");
 }
 function tangKing(){
-  if(!spend(160,"VIP · 《唐王东征》贵宾票"))return;
+  if(!spend(160,"VIP · 《漕运传奇》贵宾票"))return;
   bump(0,34);
   var soldiers="";
   for(var i=0;i<5;i++)soldiers+=personSVG({h:96,robe:i===2?"#ffd23d":"#8a2c2c",trim:"#c93a2e",hat:true,item:i===2?"scroll":null});
-  openOverlay("⚔️ 《唐王东征》实景演出",
+  openOverlay("⚔️ 《漕运传奇》实景演出",
     '<div class="boat-scene" style="background:linear-gradient(180deg,#1a0a2e,#4a1428 55%,#2a1408)"><canvas id="fxCanvas"></canvas>'
     +'<div style="position:absolute;left:0;right:0;bottom:24%;display:flex;justify-content:center;gap:2px;z-index:2;animation:charge 2.2s ease-in-out infinite alternate">'+soldiers+'</div>'
     +'<div style="position:absolute;left:6%;top:12%;font-size:54px">🚩</div><div style="position:absolute;right:6%;top:12%;font-size:54px">🚩</div>'
-    +'<div class="ov-caption">「朕率大唐铁骑，东征高句丽！」<br>战鼓擂动、旌旗蔽空，唐王亲征的气势扑面而来 ⚔️</div></div>'
+    +'<div class="ov-caption">「千里漕运，通达京师，开船喽——」<br>号子震天、旌旗蔽空，北运河千帆竞发的气势扑面而来 ⚔️</div></div>'
     +'<style>@keyframes charge{to{transform:translateX(26px) translateY(-5px)}}</style>');
   startParticles("embers");sfx("gong");sfx("drum");
   setTimeout(function(){sfx("drum")},600);setTimeout(function(){sfx("drum")},1200);
 }
 function neonDance(){
-  if(!spend(80,"VIP · 《霓裳羽衣舞》茶座票"))return;
+  if(!spend(80,"VIP · 《水袖船娘舞》茶座票"))return;
   bump(0,22);
   var dancers="";
   [["#ff5d8f","#c93a6e"],["#ffb3c9","#ff5d8f"],["#37c8b4","#1d6b6b"]].forEach(function(c){
     dancers+='<span style="display:inline-block;animation:danceSway 2.4s ease-in-out infinite alternate">'
       +personSVG({h:118,female:true,robe:c[0],skirt:c[1],trim:"#ffe9a8"})+'</span>';});
-  openOverlay("💃 《霓裳羽衣舞》",
+  openOverlay("💃 《水袖船娘舞》",
     '<div class="boat-scene" style="background:linear-gradient(180deg,#2a0a33,#571f4a 60%,#2a1020)"><canvas id="fxCanvas"></canvas>'
     +'<div style="position:absolute;left:0;right:0;bottom:26%;text-align:center;z-index:2">'+dancers+'</div>'
-    +'<div class="ov-caption">羽衣飘飘，仙乐缭绕——<br>一曲霓裳，梦回盛唐 💃</div></div>'
+    +'<div class="ov-caption">水袖飘飘，船歌悠悠——<br>一曲船娘舞，梦回千年运河 💃</div></div>'
     +'<style>@keyframes danceSway{to{transform:translateY(-14px) rotate(3deg)}}</style>');
   startParticles("petals");sfx("win");
 }
@@ -972,12 +972,12 @@ function fireworksShow(title,caption){
 
 /* ================= 大众演出 ================= */
 var SHOWS=[["🤹 广场杂技","顶缸、转碟、空竹，老师傅的手艺绝了"],
- ["🎭 评剧折子戏","唐山是评剧故乡，《花为媒》唱段走起"],
- ["🔥 篝火晚会","围着篝火跳舞，唐装 NPC 拉你一起转圈"],
+ ["🥁 京东大鼓","廊坊三河一带的京东大鼓，鼓板一响满场叫好"],
+ ["🔥 篝火晚会","围着篝火跳舞，古装 NPC 拉你一起转圈"],
  ["🦁 舞狮巡游","金狮踩着鼓点穿过灯笼天街"]];
 var showStartAt=Date.now()+45000,showIdx=0,showTimer=null;
 function panelShow(){
-  return '<h2>🎭 大众演出 · 盛唐广场</h2><div class="sub">免费看！广场演出轮番上演，下一场倒计时结束就能开演。</div>'
+  return '<h2>🎭 大众演出 · 运河广场</h2><div class="sub">免费看！广场演出轮番上演，下一场倒计时结束就能开演。</div>'
   +'<div class="stage"><div class="q" id="showName">下一场：'+SHOWS[showIdx][0]+'</div>'
   +'<div class="countdown" id="showClock">⏳ 开演倒计时 …</div>'
   +'<p style="color:var(--dim);font-size:13.5px;line-height:1.7">'+SHOWS[showIdx][1]+'</p>'
@@ -1021,7 +1021,7 @@ function watchShow(){
 /* ================= 晒谷场 ================= */
 var grainState=null;
 function panelGrain(){
-  return '<h2>🌾 晒谷场 · 柿子树下</h2><div class="sub">老农伯的谷子要翻晒均匀。点谷堆帮忙翻谷，翻满 15 下发工钱 20 两，手快还有奖金。</div>'
+  return '<h2>🌾 晒谷场 · 老槐树下</h2><div class="sub">老农伯的谷子要翻晒均匀。点谷堆帮忙翻谷，翻满 15 下发工钱 20 两，手快还有奖金。</div>'
   +'<div class="stage"><div style="display:flex;justify-content:center;align-items:flex-end;gap:8px">'
   +personSVG({h:96,robe:"#6e5a2a",trim:"#e8a13a",item:"rake"})
   +'<div class="grain-piles">'
@@ -1135,7 +1135,7 @@ setTimeout(function(){
   var sc=$("streetScroll");
   sc.scrollTo({left:sc.scrollWidth*.32,behavior:"smooth"});
 },500);
-setTimeout(function(){toast("🏮 欢迎来到河头老街！入园赠银 "+S.silver+" 两，先找 NPC 赚银子吧")},700);
+setTimeout(function(){toast("🏮 欢迎来到廊坊运河老街！入园赠银 "+S.silver+" 两，先找 NPC 赚银子吧")},700);
 </script>
 </body>
 </html>
