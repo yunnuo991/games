@@ -1,0 +1,1205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>跨年市集大闯关</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    color:#fff7e6;min-height:100dvh;overflow-x:hidden;
+    background:
+      radial-gradient(900px 500px at 85% -10%,rgba(255,183,77,.20),transparent 60%),
+      radial-gradient(700px 500px at 0% 10%,rgba(255,77,109,.16),transparent 60%),
+      linear-gradient(180deg,#070b24 0%,#101736 42%,#1d1440 72%,#2a1230 100%);
+    touch-action:manipulation;user-select:none;-webkit-user-select:none;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font-family:inherit;cursor:pointer;border:none;color:inherit;background:none;min-height:36px}
+  button:disabled{cursor:default}
+  #bg,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+  #bg{z-index:0}
+  #fx{z-index:60}
+  #app{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:10px 14px 28px}
+
+  /* ---------- header ---------- */
+  header{position:relative;text-align:center;padding:58px 10px 2px}
+  h1{
+    margin:2px 0 2px;font-family:"Songti SC","STSong","SimSun",serif;
+    font-size:clamp(27px,7.4vw,38px);letter-spacing:.06em;font-weight:900;
+    background:linear-gradient(180deg,#fff3c4,#ffd166 55%,#ff9e4f);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 26px rgba(255,180,80,.0);filter:drop-shadow(0 2px 10px rgba(255,160,60,.35));
+  }
+  .subtitle{margin:0;font-size:13px;color:#cfd6ff;letter-spacing:.14em}
+  .lantern-btn{position:absolute;top:-6px;width:46px;height:70px;padding:0;z-index:3}
+  .lantern-btn.left{left:4px}.lantern-btn.right{right:54px}
+  .lantern{display:block;position:relative;width:38px;height:44px;margin:14px auto 0;border-radius:50%/46%;
+    background:radial-gradient(ellipse at 50% 38%,#ffb199,#ff4d4d 58%,#c9182b);
+    box-shadow:0 0 22px rgba(255,90,60,.75),inset 0 0 12px rgba(255,220,150,.55);
+    animation:sway 3.6s ease-in-out infinite;transform-origin:50% -14px}
+  .lantern-btn.right .lantern{animation-delay:-1.8s}
+  .lantern::before{content:"";position:absolute;left:50%;top:-15px;width:2px;height:15px;background:#ffd166;transform:translateX(-50%)}
+  .lantern::after{content:"福";position:absolute;inset:0;display:grid;place-items:center;font-size:19px;font-weight:900;color:#ffe9a8;font-family:"Songti SC",serif}
+  .lantern i{position:absolute;left:50%;bottom:-13px;width:3px;height:13px;background:linear-gradient(#ffd166,#ff8c42);transform:translateX(-50%);border-radius:2px}
+  @keyframes sway{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-4deg)}}
+  #moonBtn{position:absolute;top:0;right:2px;width:46px;height:46px;padding:0;z-index:3}
+  .moon{display:block;width:34px;height:34px;margin:auto;border-radius:50%;
+    background:radial-gradient(circle at 38% 36%,#fffbe8,#ffe9a8 62%,#f5c86b);
+    box-shadow:0 0 20px rgba(255,230,160,.85),0 0 46px rgba(255,210,110,.4);position:relative}
+  .moon::after{content:"";position:absolute;left:5px;top:7px;width:7px;height:7px;border-radius:50%;background:rgba(214,170,90,.5);box-shadow:13px 9px 0 -1px rgba(214,170,90,.45),6px 16px 0 -2px rgba(214,170,90,.4)}
+  #soundBtn{position:absolute;top:50px;right:4px;width:42px;height:36px;font-size:12px;color:#cfd6ff;
+    border:1px solid rgba(255,255,255,.25);border-radius:999px;background:rgba(10,14,40,.45);z-index:3}
+
+  /* ---------- status bar ---------- */
+  .status{display:flex;align-items:center;gap:8px;margin:12px 0 12px;padding:8px 12px;border-radius:16px;
+    background:rgba(13,17,48,.62);border:1px solid rgba(255,209,102,.28);backdrop-filter:blur(4px)}
+  .stamps{display:flex;gap:5px;flex:1}
+  .stamp{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;
+    border:2px dashed rgba(255,255,255,.35);color:rgba(255,255,255,.55);background:rgba(255,255,255,.05)}
+  .stamp.got{border:2px solid #ff5a5a;color:#fff;background:radial-gradient(circle at 40% 35%,#ff8a7a,#d81f36);
+    box-shadow:0 0 12px rgba(255,80,80,.65);transform:rotate(-8deg)}
+  .stat{text-align:right;line-height:1.15}
+  .stat b{font-size:17px;color:#ffd166}
+  .stat span{display:block;font-size:10px;color:#aeb8ec;letter-spacing:.1em}
+
+  /* ---------- home / map ---------- */
+  .intro{text-align:center;padding:14px 16px 12px;border-radius:20px;margin-bottom:14px;
+    background:linear-gradient(160deg,rgba(255,90,90,.20),rgba(255,170,60,.10) 55%,rgba(80,90,255,.14));
+    border:1px solid rgba(255,209,102,.35)}
+  .intro h2{margin:0 0 6px;font-size:20px;font-family:"Songti SC",serif;letter-spacing:.05em}
+  .intro p{margin:0;font-size:13.5px;line-height:1.65;color:#e8ebff}
+  .stalls{display:flex;flex-direction:column;gap:11px}
+  .stall{position:relative;display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:20px 14px 13px;
+    border-radius:18px;background:linear-gradient(165deg,rgba(30,34,78,.92),rgba(22,18,58,.94));
+    border:1px solid rgba(255,255,255,.14);overflow:hidden;transition:transform .15s}
+  .stall:not(:disabled):active{transform:scale(.985)}
+  .stall::before{content:"";position:absolute;top:0;left:0;right:0;height:13px;
+    background:repeating-linear-gradient(90deg,var(--awn,#ff5a5a) 0 26px,#fff3d6 26px 52px);
+    border-radius:0 0 8px 8px;opacity:.95}
+  .stall.locked{opacity:.55;filter:saturate(.4)}
+  .stall .num{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:900;
+    background:radial-gradient(circle at 38% 32%,#ffe9a8,#ffb84d 65%,#f08c2e);color:#6b2d00;
+    box-shadow:0 4px 14px rgba(255,170,60,.45)}
+  .stall.locked .num{background:radial-gradient(circle at 38% 32%,#9aa3c7,#5d6690);color:#e8ebff;box-shadow:none}
+  .stall .info{flex:1;min-width:0}
+  .stall .info b{display:block;font-size:17px;letter-spacing:.03em}
+  .stall .info span{display:block;font-size:12.5px;color:#b9c1f2;margin-top:3px;line-height:1.45}
+  .stall .go{flex:none;font-size:13px;font-weight:800;color:#ffd166;border:1px solid rgba(255,209,102,.55);
+    padding:8px 13px;border-radius:999px;background:rgba(255,180,60,.12)}
+  .stall .done-stamp{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;text-align:center;
+    font-size:11px;font-weight:900;line-height:1.25;color:#ffd9d9;border:2.5px solid #ff5a5a;transform:rotate(-10deg);
+    background:rgba(216,31,54,.22);box-shadow:0 0 14px rgba(255,80,80,.4)}
+  .stall .best{display:block;font-size:11px;color:#ffd166;margin-top:3px}
+  .hint{text-align:center;font-size:12px;color:#98a2dd;margin:16px 4px 0;line-height:1.7}
+
+  /* ---------- generic game panel ---------- */
+  .panel{border-radius:22px;padding:16px 14px 18px;background:linear-gradient(170deg,rgba(28,32,76,.94),rgba(20,16,54,.96));
+    border:1px solid rgba(255,209,102,.30);box-shadow:0 18px 44px rgba(0,0,0,.45)}
+  .panel h2{margin:0;text-align:center;font-size:22px;font-family:"Songti SC",serif;letter-spacing:.05em}
+  .panel .rule{text-align:center;font-size:13.5px;color:#cfd6ff;line-height:1.65;margin:7px 6px 12px}
+  .toprow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .back{flex:none;font-size:13px;font-weight:700;color:#cfd6ff;border:1px solid rgba(255,255,255,.28);
+    border-radius:999px;padding:8px 13px;background:rgba(255,255,255,.06)}
+  .timerwrap{flex:1}
+  .timerbar{height:10px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+  .timerfill{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#ff8c42,#ffd166);transition:width .2s linear}
+  .timerfill.low{background:linear-gradient(90deg,#ff3b57,#ff8c42)}
+  .timertext{font-size:12px;color:#ffd166;font-weight:800;text-align:right;margin-top:3px}
+  .bigbtn{display:block;width:100%;padding:15px;border-radius:999px;font-size:17px;font-weight:900;letter-spacing:.08em;
+    color:#5c2400;background:linear-gradient(180deg,#ffe29a,#ffb84d 60%,#ff8c42);
+    box-shadow:0 8px 22px rgba(255,150,50,.45),inset 0 1px 0 #fff8;transition:transform .1s}
+  .bigbtn:active{transform:scale(.97)}
+  .ghostbtn{display:block;width:100%;padding:13px;border-radius:999px;font-size:15px;font-weight:800;color:#e8ebff;
+    border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06)}
+  .btncol{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .shake{animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .pop-in{animation:popin .4s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes popin{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+
+  /* ---------- level 1 skewer ---------- */
+  .order{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:6px}
+  .order .chip{padding:5px 11px;border-radius:999px;font-size:13px;font-weight:700;background:rgba(255,255,255,.10);
+    border:1.5px solid rgba(255,255,255,.22);color:#dfe4ff}
+  .order .chip.cur{border-color:#ffd166;color:#ffd166;background:rgba(255,200,80,.16);box-shadow:0 0 10px rgba(255,200,80,.4)}
+  .order .chip.done{opacity:.45;text-decoration:line-through}
+  .skewer-zone{position:relative;height:218px;margin:2px 0 8px}
+  .stick{position:absolute;left:50%;top:8px;bottom:0;width:5px;transform:translateX(-50%);border-radius:3px;
+    background:linear-gradient(90deg,#c98d4b,#f0c98a,#c98d4b)}
+  .stick::after{content:"";position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;
+    background:radial-gradient(circle at 40% 35%,#ff9a8a,#d81f36)}
+  .sk-fruit{position:absolute;left:50%;width:52px;height:52px;border-radius:50%;transform:translateX(-50%);
+    box-shadow:inset -8px -10px 16px rgba(0,0,0,.28),inset 7px 9px 14px rgba(255,255,255,.5),0 6px 12px rgba(0,0,0,.35);
+    animation:dropin .38s cubic-bezier(.2,1.5,.4,1)}
+  .sk-fruit::after{content:"";position:absolute;inset:0;border-radius:50%;
+    background:linear-gradient(160deg,rgba(255,255,255,.55),transparent 42%)}
+  @keyframes dropin{from{margin-top:-90px;opacity:0}to{margin-top:0;opacity:1}}
+  .glaze{position:absolute;left:50%;top:2px;transform:translateX(-50%);font-size:11px;color:#ffd9a0;letter-spacing:.3em}
+  .tray{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .fruit-btn{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px 8px;border-radius:16px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);transition:transform .1s}
+  .fruit-btn:active{transform:scale(.92)}
+  .fruit-ball{width:46px;height:46px;border-radius:50%;position:relative;
+    box-shadow:inset -7px -9px 14px rgba(0,0,0,.28),inset 6px 8px 12px rgba(255,255,255,.5),0 5px 10px rgba(0,0,0,.35)}
+  .fruit-ball::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(160deg,rgba(255,255,255,.55),transparent 42%)}
+  .fruit-btn span{font-size:12.5px;font-weight:700}
+  .f-shanzha{background:radial-gradient(circle at 36% 30%,#ff8a7a,#e01f35 62%,#9c0f24)}
+  .f-caomei{background:radial-gradient(circle at 36% 30%,#ffb3c9,#ff4d7e 62%,#c2184f)}
+  .f-putao{background:radial-gradient(circle at 36% 30%,#c9a7ff,#7b3fe4 62%,#4c1d99)}
+  .f-juzi{background:radial-gradient(circle at 36% 30%,#ffd29a,#ff8c1a 62%,#c75e00)}
+  .f-mihoutao{background:radial-gradient(circle at 36% 30%,#d8f79a,#7ac74f 62%,#3f7d22)}
+
+  /* ---------- level 2 lanterns ---------- */
+  .riddle-lanterns{display:flex;justify-content:center;gap:26px;margin:4px 0 12px}
+  .r-lantern{width:56px;height:66px;border-radius:50%/46%;position:relative;transition:all .5s;
+    background:radial-gradient(ellipse at 50% 38%,#6b6f96,#3c4066 65%,#262a4a);
+    box-shadow:inset 0 0 10px rgba(0,0,0,.4)}
+  .r-lantern::before{content:"";position:absolute;left:50%;top:-13px;width:2px;height:13px;background:#8a90bd;transform:translateX(-50%)}
+  .r-lantern::after{content:"谜";position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:900;
+    color:rgba(255,255,255,.45);font-family:"Songti SC",serif}
+  .r-lantern.lit{background:radial-gradient(ellipse at 50% 38%,#ffe3a3,#ff7a4d 58%,#d81f36);
+    box-shadow:0 0 30px rgba(255,140,60,.85),inset 0 0 14px rgba(255,230,160,.7)}
+  .r-lantern.lit::after{color:#fff3c4}
+  .riddle-q{text-align:center;font-size:19px;font-weight:800;line-height:1.6;margin:4px 8px 16px;min-height:60px}
+  .choices{display:flex;flex-direction:column;gap:10px}
+  .choice{padding:14px;border-radius:16px;font-size:16px;font-weight:800;text-align:center;
+    background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.2);transition:all .15s}
+  .choice:active{transform:scale(.98)}
+  .choice.right{background:rgba(80,220,140,.25);border-color:#4ade80;color:#bbf7d0}
+  .choice.wrong{background:rgba(255,60,80,.18);border-color:#ff5a6e;color:#fecdd3;opacity:.65}
+  .choice:disabled{opacity:.55}
+  .q-progress{text-align:center;font-size:12.5px;color:#aeb8ec;margin-bottom:8px;letter-spacing:.15em}
+
+  /* ---------- level 3 ring toss ---------- */
+  .ring-stage{position:relative;height:308px;border-radius:18px;overflow:hidden;margin-bottom:12px;
+    background:linear-gradient(180deg,#1a2150 0%,#2a1c52 62%,#4a2340 100%);border:1px solid rgba(255,255,255,.14)}
+  .ring-stage::before{content:"";position:absolute;top:0;left:0;right:0;height:16px;
+    background:repeating-linear-gradient(90deg,#ff5a5a 0 30px,#fff3d6 30px 60px)}
+  .ring-stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64px;
+    background:linear-gradient(180deg,#7a4a2b,#5c3620);border-top:4px solid #96603a}
+  .aimline{position:absolute;top:26px;bottom:78px;width:2px;transform:translateX(-50%);
+    background:repeating-linear-gradient(180deg,rgba(255,209,102,.75) 0 7px,transparent 7px 14px);z-index:2}
+  .ring{position:absolute;top:44px;width:56px;height:56px;border-radius:50%;transform:translate(-50%,-50%);
+    border:7px solid #ffd166;box-shadow:0 0 16px rgba(255,209,102,.8),inset 0 0 10px rgba(255,160,40,.6);z-index:5}
+  .prize{position:absolute;bottom:52px;transform:translateX(-50%);width:74px;text-align:center;z-index:3}
+  .plush{position:relative;width:58px;height:58px;margin:0 auto;border-radius:46% 46% 50% 50%;
+    box-shadow:inset -8px -10px 16px rgba(0,0,0,.25),inset 7px 9px 14px rgba(255,255,255,.45),0 8px 14px rgba(0,0,0,.4)}
+  .plush::before,.plush::after{content:"";position:absolute;top:-9px;width:20px;height:20px;border-radius:50%;background:inherit;
+    box-shadow:inset -3px -4px 7px rgba(0,0,0,.25)}
+  .plush::before{left:1px}.plush::after{right:1px}
+  .plush .eyes{position:absolute;top:24px;left:0;right:0;display:flex;justify-content:center;gap:15px}
+  .plush .eyes i{width:7px;height:9px;border-radius:50%;background:#2a1a2e}
+  .plush .nose{position:absolute;top:36px;left:50%;transform:translateX(-50%);width:12px;height:8px;border-radius:50%;background:rgba(42,26,46,.75)}
+  .prize .pname{display:block;margin-top:5px;font-size:12px;font-weight:800;text-shadow:0 1px 4px #000}
+  .prize .pval{display:inline-block;margin-top:2px;font-size:11px;font-weight:900;color:#5c2400;background:#ffd166;
+    border-radius:99px;padding:1px 8px}
+  .prize.won .plush{filter:brightness(1.15)}
+  .prize .won-ring{position:absolute;top:-6px;left:50%;transform:translateX(-50%) rotateX(58deg);width:72px;height:72px;
+    border-radius:50%;border:6px solid #4ade80;box-shadow:0 0 16px rgba(74,222,128,.85);display:none;z-index:4}
+  .prize.won .won-ring{display:block}
+  .ring-info{display:flex;justify-content:space-between;font-size:13.5px;font-weight:800;color:#e8ebff;margin-bottom:10px}
+  .ring-info b{color:#ffd166}
+
+  /* ---------- level 4 dumplings ---------- */
+  .dumpling-stage{position:relative;border-radius:18px;padding:16px 10px 12px;margin-bottom:12px;text-align:center;overflow:hidden;
+    background:linear-gradient(180deg,#241a4e,#3a1f44);border:1px solid rgba(255,255,255,.14)}
+  .steamer{display:flex;justify-content:center;gap:7px;margin:2px auto 14px;padding:11px 10px;max-width:380px;border-radius:16px;
+    background:repeating-linear-gradient(90deg,#a9743f 0 14px,#96603a 14px 28px);
+    box-shadow:inset 0 3px 8px rgba(255,230,190,.35),0 8px 16px rgba(0,0,0,.4)}
+  .slot{width:48px;height:34px;border-radius:50%;background:rgba(60,35,15,.45);display:grid;place-items:center}
+  .mini-dumpling{width:42px;height:28px;position:relative;border-radius:50% 50% 46% 46%/88% 88% 40% 40%;
+    background:radial-gradient(ellipse at 50% 22%,#fff8ea,#f3dfba 65%,#d9b87e);
+    box-shadow:inset 0 -5px 8px rgba(160,110,50,.45),0 3px 6px rgba(0,0,0,.3)}
+  .mini-dumpling::before{content:"";position:absolute;top:-4px;left:6px;right:6px;height:11px;border-radius:99px;
+    background:repeating-radial-gradient(circle at 6px 8px,#fff3da 0 5px,#e6c98f 5px 10px)}
+  .mini-dumpling.gold{background:radial-gradient(ellipse at 50% 22%,#fff3b0,#ffd166 60%,#e09a1f);
+    box-shadow:0 0 16px rgba(255,200,60,.9),inset 0 -5px 8px rgba(150,90,0,.5)}
+  .mini-dumpling.gold::after{content:"¥";position:absolute;inset:2px 0 0;display:grid;place-items:center;
+    font-weight:900;color:#8a5200;font-size:14px}
+  #bigDumpling{position:relative;width:min(220px,62vw);height:138px;margin:6px auto 4px;display:block;padding:0;
+    border-radius:50% 50% 44% 44%/92% 92% 34% 34%;
+    background:radial-gradient(ellipse at 50% 20%,#fffaf0,#f6e3bd 62%,#dcba82);
+    box-shadow:inset 0 -16px 26px rgba(160,110,50,.5),inset 10px 14px 26px rgba(255,255,255,.75),0 16px 28px rgba(0,0,0,.45)}
+  #bigDumpling::before{content:"";position:absolute;top:-13px;left:16px;right:16px;height:34px;border-radius:99px;
+    background:repeating-radial-gradient(circle at 13px 24px,#fff6e0 0 11px,#e9cf9c 11px 22px);
+    box-shadow:0 4px 8px rgba(160,110,50,.35)}
+  #bigDumpling .face{position:absolute;top:56px;left:0;right:0;font-size:17px;font-weight:900;color:#8a5a28;letter-spacing:.2em}
+  #bigDumpling.squash{animation:squash .28s cubic-bezier(.2,1.8,.4,1)}
+  @keyframes squash{0%{transform:scale(1,1)}35%{transform:scale(1.14,.78)}70%{transform:scale(.95,1.07)}100%{transform:scale(1,1)}}
+  #goldEgg{position:absolute;right:2px;bottom:8px;width:52px;height:40px;padding:0;z-index:4;opacity:.96}
+  #goldEgg .mini-dumpling{width:46px;height:31px;transform:rotate(-9deg)}
+  #goldEgg .sparkle{position:absolute;top:-7px;right:2px;color:#ffe98a;font-size:14px;animation:twinkle 1.6s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
+  .pinch-progress{height:12px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin:8px 6px 4px}
+  .pinch-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffb84d,#ff5a7e);transition:width .15s}
+  .pinch-text{text-align:center;font-size:13.5px;font-weight:800;color:#ffe9c9}
+
+  /* ---------- level 5 bell ---------- */
+  .clock-zone{text-align:center;padding:6px 0 2px}
+  .bell-wrap{height:74px;display:grid;place-items:center}
+  .bell{position:relative;width:64px;height:58px;border-radius:50% 50% 12% 12%/78% 78% 14% 14%;
+    background:linear-gradient(160deg,#ffe9a8,#e8a83c 55%,#b8731a);
+    box-shadow:inset -8px -8px 16px rgba(120,60,0,.45),inset 8px 10px 16px rgba(255,255,255,.55),0 10px 20px rgba(0,0,0,.45);
+    transform-origin:50% -8px}
+  .bell::before{content:"";position:absolute;top:-11px;left:50%;transform:translateX(-50%);width:16px;height:14px;border-radius:50%;
+    background:radial-gradient(circle at 40% 35%,#ffe9a8,#c9821e)}
+  .bell::after{content:"";position:absolute;left:-5px;right:-5px;bottom:-4px;height:11px;border-radius:99px;
+    background:linear-gradient(180deg,#f5c86b,#a86a14)}
+  .bell.swing{animation:swing .9s ease-in-out}
+  @keyframes swing{0%,100%{transform:rotate(0)}20%{transform:rotate(13deg)}45%{transform:rotate(-11deg)}70%{transform:rotate(6deg)}}
+  .clock{position:relative;width:min(238px,66vw);aspect-ratio:1;margin:8px auto;border-radius:50%;
+    background:radial-gradient(circle at 50% 42%,#fff8e6,#f3dfba 70%,#ddba82);
+    border:9px solid #8a4b1f;box-shadow:0 16px 34px rgba(0,0,0,.5),inset 0 0 26px rgba(160,110,50,.35)}
+  .clock .target{position:absolute;inset:-9px;border-radius:50%;
+    background:conic-gradient(from -24deg,rgba(74,222,128,.95) 0deg 48deg,transparent 48deg 360deg);
+    -webkit-mask:radial-gradient(circle,transparent 63%,#000 64%);mask:radial-gradient(circle,transparent 63%,#000 64%)}
+  .clock .target::after{content:"";position:absolute;inset:0;border-radius:50%;
+    background:conic-gradient(from -9deg,rgba(255,209,102,1) 0deg 18deg,transparent 18deg 360deg)}
+  .clock .n12{position:absolute;top:9px;left:50%;transform:translateX(-50%);font-size:24px;font-weight:900;color:#b91c2e}
+  .clock .n3{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:19px;font-weight:900;color:#6b4a22}
+  .clock .n6{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);font-size:19px;font-weight:900;color:#6b4a22}
+  .clock .n9{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:19px;font-weight:900;color:#6b4a22}
+  .hand{position:absolute;left:50%;bottom:50%;width:6px;height:42%;margin-left:-3px;border-radius:4px;
+    background:linear-gradient(180deg,#d81f36,#8a0f22);transform-origin:50% 100%;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .hand::before{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%);
+    border:7px solid transparent;border-bottom:12px solid #d81f36;border-top:none}
+  .hub{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);border-radius:50%;
+    background:radial-gradient(circle at 40% 35%,#ffe9a8,#c9821e);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+  .strike-pips{display:flex;justify-content:center;gap:10px;margin:8px 0 4px}
+  .pip{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:900;
+    border:2px dashed rgba(255,255,255,.4);color:rgba(255,255,255,.6)}
+  .pip.hit{border:2px solid #ffd166;background:radial-gradient(circle at 40% 35%,#ffe9a8,#f59e0b);color:#6b2d00;
+    box-shadow:0 0 14px rgba(255,200,80,.7)}
+  .judge{min-height:30px;text-align:center;font-size:18px;font-weight:900;color:#ffd166}
+
+  /* ---------- result / win ---------- */
+  .result{text-align:center;padding:8px 4px 2px}
+  .result .big-stamp{width:104px;height:104px;margin:6px auto 12px;border-radius:50%;display:grid;place-items:center;
+    font-family:"Songti SC",serif;font-size:21px;font-weight:900;line-height:1.3;color:#ffe1e1;
+    border:4px solid #ff5a5a;background:radial-gradient(circle at 42% 36%,rgba(255,120,110,.55),rgba(180,16,38,.55));
+    box-shadow:0 0 30px rgba(255,80,80,.55);transform:rotate(-9deg);animation:stampin .5s cubic-bezier(.2,1.7,.4,1)}
+  @keyframes stampin{from{transform:rotate(-9deg) scale(2.4);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:1}}
+  .result h2{font-size:24px}
+  .result .score-line{font-size:16px;color:#e8ebff;margin:8px 0 2px}
+  .result .score-line b{color:#ffd166;font-size:22px}
+  .result p{color:#cfd6ff;font-size:14px;line-height:1.7;margin:6px 10px}
+  #winOverlay{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:18px;
+    background:rgba(5,6,24,.55)}
+  #winOverlay.show{display:grid}
+  .win-card{width:min(440px,100%);max-height:92dvh;overflow-y:auto;text-align:center;border-radius:26px;padding:24px 20px 20px;
+    background:linear-gradient(170deg,rgba(46,22,72,.97),rgba(24,14,58,.97));
+    border:1.5px solid rgba(255,209,102,.6);box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 44px rgba(255,170,60,.25);
+    animation:popin .55s cubic-bezier(.2,1.5,.4,1)}
+  .win-card .year{font-size:15px;letter-spacing:.5em;color:#ffd166;font-weight:800}
+  .win-card h2{margin:6px 0 4px;font-size:36px;font-family:"Songti SC",serif;letter-spacing:.08em;
+    background:linear-gradient(180deg,#fff3c4,#ffb84d);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .win-card .bless{font-size:15px;line-height:1.85;color:#f0eaff;margin:10px 4px}
+  .win-card .final-score{font-size:15px;color:#cfd6ff}
+  .win-card .final-score b{color:#ffd166;font-size:24px}
+  .bless-card{margin:14px auto 4px;width:min(320px,88%);min-height:118px;border-radius:18px;padding:16px;
+    display:grid;place-items:center;font-size:15px;line-height:1.8;
+    background:linear-gradient(150deg,#d81f36,#a30f2c);border:2px solid #ffd166;color:#ffe9a8;
+    box-shadow:0 12px 28px rgba(0,0,0,.45);transition:transform .5s}
+  .bless-card.open{background:linear-gradient(150deg,#fff6dd,#ffe3a3);color:#7a2d12;transform:rotate(-1.5deg)}
+  .bless-card b{font-family:"Songti SC",serif;font-size:18px;letter-spacing:.1em}
+
+  #toast{position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,20px);z-index:80;max-width:min(92vw,440px);padding:12px 18px;border-radius:999px;
+    background:rgba(16,18,52,.94);border:1.5px solid rgba(255,209,102,.65);color:#ffe9c9;
+    font-size:14px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:all .3s;
+    box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-reduced-motion:reduce){
+    .lantern,.bell.swing{animation:none}
+  }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<canvas id="fx"></canvas>
+<div id="app">
+  <header>
+    <button class="lantern-btn left" id="lanternL" aria-label="左边的红灯笼"><span class="lantern"><i></i></span></button>
+    <button class="lantern-btn right" id="lanternR" aria-label="右边的红灯笼"><span class="lantern"><i></i></span></button>
+    <button id="moonBtn" aria-label="月亮"><span class="moon"></span></button>
+    <button id="soundBtn" aria-label="开关声音">♪ 开</button>
+    <h1>跨年市集大闯关</h1>
+    <p class="subtitle">除 夕 夜 市 · 五 关 迎 新 年</p>
+  </header>
+  <div class="status">
+    <div class="stamps" id="stamps"></div>
+    <div class="stat"><b id="eggCount">0/4</b><span>彩蛋</span></div>
+    <div class="stat"><b id="totalScore">0</b><span>总积分</span></div>
+  </div>
+  <main id="main"></main>
+</div>
+
+<div id="winOverlay" role="dialog" aria-label="跨年祝福">
+  <div class="win-card">
+    <div class="year">2 0 2 7</div>
+    <h2>新年快乐！</h2>
+    <p class="bless">钟声敲响，烟花满天。<br>愿你新的一年：心里有光，兜里有糖，<br>想见的人都在身边，想做的事都有回响。</p>
+    <p class="final-score">市集总积分 <b id="finalScore">0</b> · 彩蛋 <b id="finalEggs" style="font-size:17px">0/4</b></p>
+    <button class="bless-card" id="blessCard"><span><b>隐藏祝福卡</b><br>五枚印章集齐啦，点我打开</span></button>
+    <div class="btncol">
+      <button class="bigbtn" id="againFireworks">再放一场烟花雨</button>
+      <button class="ghostbtn" id="backToMarket">回市集再逛逛</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var main=$("#main");
+
+/* ================= state ================= */
+var LEVELS=[
+  {name:"糖葫芦串串",desc:"照着顺序点水果，串起甜甜的糖葫芦",awn:"#ff5a5a",stamp:"甜"},
+  {name:"猜灯谜",desc:"答对三道灯谜，点亮三盏花灯",awn:"#ffb84d",stamp:"灯"},
+  {name:"套圈赢大奖",desc:"瞄准时机扔圈，套中玩偶带回家",awn:"#4ade80",stamp:"圈"},
+  {name:"捏饺子",desc:"快速点按捏饺子，捏出幸运硬币饺",awn:"#ff7ab8",stamp:"饺"},
+  {name:"倒计时敲钟",desc:"指针转到 12 点整，敲响跨年大钟",awn:"#7ab8ff",stamp:"钟"}
+];
+var state={
+  unlocked:1,
+  stamps:[false,false,false,false,false],
+  scores:[0,0,0,0,0],
+  bonus:0,
+  eggs:{},
+  sound:true
+};
+function totalScore(){return state.scores.reduce(function(a,b){return a+b},0)+state.bonus}
+function eggTotal(){return Object.keys(state.eggs).length}
+function refreshStatus(){
+  var html="";
+  for(var i=0;i<5;i++){
+    html+='<div class="stamp'+(state.stamps[i]?" got":"")+'">'+(state.stamps[i]?LEVELS[i].stamp:(i+1))+"</div>";
+  }
+  $("#stamps").innerHTML=html;
+  $("#totalScore").textContent=totalScore();
+  $("#eggCount").textContent=eggTotal()+"/4";
+}
+var toastTimer=null;
+function toast(msg,ms){
+  var t=$("#toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove("show")},ms||2600);
+}
+function findEgg(id,msg,bonus){
+  if(state.eggs[id])return false;
+  state.eggs[id]=true;state.bonus+=bonus;refreshStatus();
+  toast("彩蛋发现！"+msg+"（+"+bonus+" 分）",3400);
+  chime();
+  return true;
+}
+
+/* ================= audio (synthesized, no files) ================= */
+var AC=null;
+function audio(){
+  if(!state.sound)return null;
+  try{
+    if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended")AC.resume();
+    return AC;
+  }catch(e){return null}
+}
+function tone(freq,dur,type,vol,slideTo,delay){
+  var ac=audio();if(!ac)return;
+  var t=ac.currentTime+(delay||0);
+  var o=ac.createOscillator(),g=ac.createGain();
+  o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(vol||0.15,t);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+0.05);
+}
+function noiseBurst(dur,vol,filterFreq,delay){
+  var ac=audio();if(!ac)return;
+  var t=ac.currentTime+(delay||0);
+  var len=Math.max(1,Math.floor(ac.sampleRate*dur));
+  var buf=ac.createBuffer(1,len,ac.sampleRate);
+  var d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  var src=ac.createBufferSource();src.buffer=buf;
+  var f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=filterFreq||900;
+  var g=ac.createGain();g.gain.setValueAtTime(vol,t);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  src.connect(f);f.connect(g);g.connect(ac.destination);src.start(t);
+}
+function pop(pitch){tone(420+(pitch||0)*40,0.12,"sine",0.16,900+(pitch||0)*60);noiseBurst(0.05,0.05,2400)}
+function chime(){[880,1174,1568].forEach(function(f,i){tone(f,0.5,"sine",0.12,null,i*0.09)})}
+function successArp(){[523,659,784,1046].forEach(function(f,i){tone(f,0.45,"triangle",0.16,null,i*0.11)})}
+function bellSound(perfect){
+  var base=perfect?196:174;
+  [1,2.02,2.94,4.2].forEach(function(m,i){
+    tone(base*m,2.2-i*0.35,"sine",0.22/(i+1));
+  });
+  noiseBurst(0.08,0.06,3000);
+}
+function fireworkSound(big){
+  tone(500,0.55,"sine",0.045,1500);                 /* launch whistle */
+  noiseBurst(big?0.9:0.55,big?0.34:0.22,520,0.5);  /* boom */
+  tone(72,big?0.9:0.6,"sine",big?0.34:0.22,38,0.5);
+  for(var i=0;i<(big?16:8);i++){                     /* crackles */
+    noiseBurst(0.045,0.07,4200,0.65+Math.random()*0.9);
+  }
+}
+$("#soundBtn").addEventListener("click",function(){
+  state.sound=!state.sound;
+  this.textContent=state.sound?"♪ 开":"♪ 关";
+  if(state.sound)pop(2);
+});
+
+/* ================= canvases: sky + fireworks ================= */
+var bg=$("#bg"),fx=$("#fx"),bctx=bg.getContext("2d"),fctx=fx.getContext("2d");
+var W=0,H=0,DPR=1,stars=[],snow=[];
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=window.innerWidth;H=window.innerHeight;
+  [bg,fx].forEach(function(c){c.width=W*DPR;c.height=H*DPR});
+  bctx.setTransform(DPR,0,0,DPR,0,0);
+  fctx.setTransform(DPR,0,0,DPR,0,0);
+  stars=[];snow=[];
+  for(var i=0;i<130;i++)stars.push({x:Math.random()*W,y:Math.random()*H*0.75,r:Math.random()*1.5+0.4,p:Math.random()*6.28});
+  for(var j=0;j<70;j++)snow.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.4+0.8,s:Math.random()*0.7+0.35,ph:Math.random()*6.28});
+}
+window.addEventListener("resize",resize);resize();
+
+var particles=[],rockets=[],meteors=[],lanternsFx=[];
+var HUES=[0,28,48,95,160,200,265,320];
+function launchRocket(tx,ty,hue,shape){
+  rockets.push({
+    x:tx+(Math.random()*40-20),y:H+10,tx:tx,ty:ty,
+    vy:-(H-ty)/46-4,hue:hue==null?HUES[Math.floor(Math.random()*HUES.length)]:hue,
+    shape:shape||"circle"
+  });
+}
+function explode(x,y,hue,shape){
+  var i,p;
+  if(shape==="heart"){
+    for(i=0;i<110;i++){
+      var t=(i/110)*Math.PI*2;
+      var hx=16*Math.pow(Math.sin(t),3);
+      var hy=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+      var sc=Math.min(W,H)/300*3.4;
+      particles.push({x:x,y:y,vx:hx*sc/16,vy:-hy*sc/16,life:1,decay:0.008+Math.random()*0.005,
+        hue:335+Math.random()*20,r:2.1,grav:0.012,drag:0.965,tw:true});
+    }
+    return;
+  }
+  if(shape==="text"){
+    var pts=textPoints("2027");
+    var sc2=Math.min(W*0.86,430)/pts.w;
+    pts.list.forEach(function(pt){
+      var gx=x+(pt[0]-pts.w/2)*sc2, gy=y+(pt[1]-pts.h/2)*sc2;
+      particles.push({x:x,y:y,vx:(gx-x)/38,vy:(gy-y)/38,life:1.25,decay:0.006,
+        hue:44+Math.random()*14,r:2.2,grav:0.004,drag:0.94,tw:true,hold:52});
+    });
+    return;
+  }
+  var n=shape==="willow"?90:78;
+  for(i=0;i<n;i++){
+    var a=(i/n)*Math.PI*2+Math.random()*0.08;
+    var sp=(shape==="willow"?2.1:3.4)*(0.55+Math.random()*0.6)*(Math.min(W,520)/420+0.45);
+    p={x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,decay:0.009+Math.random()*0.008,
+      hue:hue+Math.random()*36-18,r:1.6+Math.random()*1.5,
+      grav:shape==="willow"?0.045:0.03,drag:0.982,tw:Math.random()<0.4};
+    particles.push(p);
+  }
+  /* sparkle core */
+  for(i=0;i<16;i++){
+    var a2=Math.random()*Math.PI*2,sp2=Math.random()*1.4;
+    particles.push({x:x,y:y,vx:Math.cos(a2)*sp2,vy:Math.sin(a2)*sp2,life:0.8,decay:0.02,
+      hue:48,r:1.4,grav:0.01,drag:0.96,tw:true});
+  }
+}
+var _textCache=null;
+function textPoints(txt){
+  if(_textCache)return _textCache;
+  var c=document.createElement("canvas");c.width=380;c.height=120;
+  var g=c.getContext("2d");
+  g.font="900 96px Arial,sans-serif";g.textAlign="center";g.textBaseline="middle";
+  g.fillStyle="#fff";g.fillText(txt,190,64);
+  var img=g.getImageData(0,0,380,120).data,list=[];
+  for(var y=0;y<120;y+=5)for(var x=0;x<380;x+=5){
+    if(img[(y*380+x)*4+3]>140)list.push([x,y]);
+  }
+  _textCache={list:list,w:380,h:120};
+  return _textCache;
+}
+function smallFireworks(){
+  var n=5;
+  for(var i=0;i<n;i++){
+    (function(i){
+      setTimeout(function(){
+        launchRocket(W*(0.16+0.68*Math.random()),H*(0.16+0.24*Math.random()));
+        fireworkSound(false);
+      },i*330);
+    })(i);
+  }
+}
+var rainTimers=[];
+function bigFireworksRain(){
+  rainTimers.forEach(clearTimeout);rainTimers=[];
+  /* opening volley */
+  for(var i=0;i<7;i++){
+    (function(i){rainTimers.push(setTimeout(function(){
+      launchRocket(W*(0.08+0.84*Math.random()),H*(0.12+0.3*Math.random()));
+      fireworkSound(true);
+    },i*170))})(i);
+  }
+  /* heart + 2027 shapes */
+  rainTimers.push(setTimeout(function(){
+    launchRocket(W*0.5,H*0.30,335,"heart");fireworkSound(true);
+  },1500));
+  rainTimers.push(setTimeout(function(){
+    launchRocket(W*0.5,H*0.26,48,"text");fireworkSound(true);
+  },2900));
+  /* sustained rain */
+  var shots=0;
+  var iv=setInterval(function(){
+    launchRocket(W*(0.05+0.9*Math.random()),H*(0.1+0.38*Math.random()),
+      null,Math.random()<0.22?"willow":"circle");
+    if(shots%2===0)fireworkSound(shots%4===0);
+    if(++shots>=30)clearInterval(iv);
+  },240);
+  rainTimers.push(iv);
+  /* golden confetti rain */
+  for(var k=0;k<130;k++){
+    particles.push({x:Math.random()*W,y:-10-Math.random()*H*0.4,
+      vx:Math.random()*1.2-0.6,vy:1.1+Math.random()*1.6,life:1.6,decay:0.004,
+      hue:HUES[Math.floor(Math.random()*HUES.length)],r:2+Math.random()*2,
+      grav:0.008,drag:0.995,tw:true});
+  }
+}
+function meteorShower(){
+  for(var i=0;i<26;i++){
+    (function(i){setTimeout(function(){
+      meteors.push({x:W*0.25+Math.random()*W*0.85,y:-20-Math.random()*H*0.25,
+        vx:-(5+Math.random()*4),vy:4.5+Math.random()*3,life:1});
+    },i*140)})(i);
+  }
+}
+function releaseKongming(){
+  for(var i=0;i<9;i++){
+    lanternsFx.push({x:W*(0.12+0.76*Math.random()),y:H+40+Math.random()*90,
+      s:0.75+Math.random()*0.8,ph:Math.random()*6.28,vy:0.55+Math.random()*0.5});
+  }
+}
+
+var frame=0;
+function loop(){
+  frame++;
+  /* --- sky --- */
+  bctx.clearRect(0,0,W,H);
+  stars.forEach(function(s){
+    var a=0.35+0.6*Math.abs(Math.sin(frame*0.02+s.p));
+    bctx.globalAlpha=a;bctx.fillStyle="#fff6d8";
+    bctx.beginPath();bctx.arc(s.x,s.y,s.r,0,6.29);bctx.fill();
+  });
+  bctx.globalAlpha=1;
+  snow.forEach(function(s){
+    s.y+=s.s;s.x+=Math.sin(frame*0.02+s.ph)*0.35;
+    if(s.y>H+6){s.y=-6;s.x=Math.random()*W}
+    bctx.globalAlpha=0.5;bctx.fillStyle="#ffffff";
+    bctx.beginPath();bctx.arc(s.x,s.y,s.r,0,6.29);bctx.fill();
+  });
+  bctx.globalAlpha=1;
+
+  /* --- fx --- */
+  fctx.clearRect(0,0,W,H);
+  fctx.globalCompositeOperation="lighter";
+  rockets=rockets.filter(function(r){
+    r.y+=r.vy;r.x+=(r.tx-r.x)*0.045;r.vy*=0.992;
+    fctx.fillStyle="hsl("+r.hue+",100%,78%)";
+    fctx.beginPath();fctx.arc(r.x,r.y,2.6,0,6.29);fctx.fill();
+    particles.push({x:r.x,y:r.y+4,vx:Math.random()*0.6-0.3,vy:1.4,life:0.5,decay:0.05,
+      hue:42,r:1.3,grav:0,drag:0.96,tw:false});
+    if(r.y<=r.ty){explode(r.tx,r.ty,r.hue,r.shape);return false}
+    return true;
+  });
+  particles=particles.filter(function(p){
+    if(p.hold&&p.hold>0){p.hold--;p.vx*=0.9;p.vy*=0.9}
+    p.x+=p.vx;p.y+=p.vy;p.vy+=p.grav;p.vx*=p.drag;p.vy*=p.drag;
+    p.life-=p.decay;
+    if(p.life<=0)return false;
+    var a=Math.min(1,p.life)*(p.tw?(0.55+0.45*Math.sin(frame*0.7+p.x)):1);
+    fctx.globalAlpha=Math.max(0,a);
+    fctx.fillStyle="hsl("+p.hue+",100%,"+(62+Math.min(20,p.life*16))+"%)";
+    fctx.beginPath();fctx.arc(p.x,p.y,p.r,0,6.29);fctx.fill();
+    return true;
+  });
+  fctx.globalAlpha=1;
+  fctx.globalCompositeOperation="source-over";
+  meteors=meteors.filter(function(m){
+    m.x+=m.vx;m.y+=m.vy;m.life-=0.012;
+    if(m.life<=0||m.y>H+60)return false;
+    var grad=fctx.createLinearGradient(m.x,m.y,m.x-m.vx*11,m.y-m.vy*11);
+    grad.addColorStop(0,"rgba(255,250,220,"+(0.95*m.life)+")");
+    grad.addColorStop(1,"rgba(255,250,220,0)");
+    fctx.strokeStyle=grad;fctx.lineWidth=2.4;fctx.lineCap="round";
+    fctx.beginPath();fctx.moveTo(m.x,m.y);fctx.lineTo(m.x-m.vx*11,m.y-m.vy*11);fctx.stroke();
+    return true;
+  });
+  lanternsFx=lanternsFx.filter(function(l){
+    l.y-=l.vy;l.x+=Math.sin(frame*0.018+l.ph)*0.45;
+    if(l.y<-70)return false;
+    var w=30*l.s,h=38*l.s;
+    var g=fctx.createRadialGradient(l.x,l.y,2,l.x,l.y,w*1.15);
+    g.addColorStop(0,"rgba(255,214,140,.95)");
+    g.addColorStop(0.55,"rgba(255,150,70,.75)");
+    g.addColorStop(1,"rgba(255,110,50,0)");
+    fctx.fillStyle=g;
+    fctx.beginPath();fctx.ellipse(l.x,l.y,w*0.62,h*0.62,0,0,6.29);fctx.fill();
+    fctx.fillStyle="rgba(255,190,100,.9)";
+    fctx.beginPath();fctx.ellipse(l.x,l.y,w*0.4,h*0.5,0,0,6.29);fctx.fill();
+    fctx.fillStyle="rgba(160,30,30,.85)";
+    fctx.font="900 "+Math.round(15*l.s)+"px 'Songti SC',serif";
+    fctx.textAlign="center";fctx.textBaseline="middle";
+    fctx.fillText("愿",l.x,l.y+1);
+    return true;
+  });
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ================= easter eggs: moon + lanterns ================= */
+var moonClicks=0,moonTimer=null;
+$("#moonBtn").addEventListener("click",function(){
+  audio();pop(3);
+  moonClicks++;
+  clearTimeout(moonTimer);
+  moonTimer=setTimeout(function(){moonClicks=0},2600);
+  if(moonClicks>=5){
+    moonClicks=0;meteorShower();
+    if(!findEgg("moon","连点月亮，流星雨来啦，快许个愿！",66)){
+      toast("流星雨又来啦，快许愿！");
+    }
+  }
+});
+["lanternL","lanternR"].forEach(function(id){
+  var el=document.getElementById(id),timer=null;
+  function start(e){audio();timer=setTimeout(function(){
+    releaseKongming();
+    if(!findEgg("kongming","长按灯笼，放飞了一片孔明灯！",66)){
+      toast("孔明灯升起来啦，愿望会实现的");
+    }
+  },750)}
+  function cancel(){clearTimeout(timer)}
+  el.addEventListener("pointerdown",start);
+  el.addEventListener("pointerup",cancel);
+  el.addEventListener("pointerleave",cancel);
+  el.addEventListener("pointercancel",cancel);
+  el.addEventListener("contextmenu",function(e){e.preventDefault()});
+});
+
+/* ================= screen management ================= */
+var timers=[],rafId=null;
+function every(ms,fn){var id=setInterval(fn,ms);timers.push(id);return id}
+function later(ms,fn){var id=setTimeout(fn,ms);timers.push(id);return id}
+function clearTimers(){
+  timers.forEach(function(id){clearInterval(id);clearTimeout(id)});
+  timers=[];
+  if(rafId)cancelAnimationFrame(rafId);rafId=null;
+}
+function panelHead(idx,extra){
+  return '<div class="toprow"><button class="back" id="backBtn">‹ 市集</button>'+
+    '<div style="flex:1;text-align:center;font-weight:900;letter-spacing:.1em;color:#ffd166">第 '+(idx+1)+' 关</div>'+
+    (extra||'<div style="width:64px"></div>')+"</div>";
+}
+function bindBack(){var b=$("#backBtn");if(b)b.addEventListener("click",showHome)}
+
+function showHome(){
+  clearTimers();
+  var stalls=LEVELS.map(function(lv,i){
+    var locked=i+1>state.unlocked;
+    var done=state.stamps[i];
+    return '<button class="stall'+(locked?" locked":"")+'" data-level="'+i+'" '+(locked?"disabled":"")+
+      ' style="--awn:'+lv.awn+'">'+
+      '<span class="num">'+(locked?"锁":(i+1))+"</span>"+
+      '<span class="info"><b>'+lv.name+"</b><span>"+lv.desc+"</span>"+
+      (done?'<span class="best">最佳 '+state.scores[i]+' 分 · 可重玩刷分</span>':"")+"</span>"+
+      (done?'<span class="done-stamp">通关<br>'+lv.stamp+"</span>":
+        '<span class="go">'+(locked?"未解锁":"开玩 ›")+"</span>")+
+      "</button>";
+  }).join("");
+  var allDone=state.stamps.every(Boolean);
+  main.innerHTML=
+    '<section class="intro"><h2>'+(allDone?"五关全通，跨年成功！":"除夕夜市开张啦")+"</h2>"+
+    "<p>沿着夜市一条街闯过 5 个摊位，每过一关放一波小烟花，<br>五关全过，零点烟花雨 + 隐藏祝福卡等你。</p></section>"+
+    '<div class="stalls">'+stalls+"</div>"+
+    '<p class="hint">市集里藏着 4 个彩蛋：月亮和灯笼好像有点不一样，<br>饺子摊和印章里也藏着小惊喜，慢慢找。</p>';
+  main.querySelectorAll(".stall").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      audio();pop(1);
+      startLevel(parseInt(btn.getAttribute("data-level"),10));
+    });
+  });
+  window.scrollTo(0,0);
+}
+
+function startLevel(i){
+  clearTimers();
+  [level1,level2,level3,level4,level5][i]();
+  window.scrollTo(0,0);
+}
+
+function completeLevel(idx,score,msg){
+  clearTimers();
+  var isBest=score>state.scores[idx];
+  if(isBest)state.scores[idx]=score;
+  state.stamps[idx]=true;
+  if(idx+2>state.unlocked&&idx<4)state.unlocked=idx+2;
+  refreshStatus();
+  successArp();
+  if(idx===4){
+    showResult(idx,score,msg,true);
+    bigFireworksRain();
+    later(4600,function(){
+      $("#finalScore").textContent=totalScore();
+      $("#finalEggs").textContent=eggTotal()+"/4";
+      $("#winOverlay").classList.add("show");
+    });
+  }else{
+    smallFireworks();
+    showResult(idx,score,msg,false);
+  }
+}
+function showResult(idx,score,msg,isFinal){
+  main.innerHTML='<section class="panel result">'+
+    '<div class="big-stamp">通关<br>'+LEVELS[idx].stamp+"</div>"+
+    "<h2>"+LEVELS[idx].name+" · 过关啦！</h2>"+
+    '<div class="score-line">本关得分 <b>'+score+"</b> 分</div>"+
+    "<p>"+msg+"</p>"+
+    '<div class="btncol">'+
+    (isFinal
+      ?'<button class="bigbtn" id="seeBless">看跨年祝福卡</button>'
+      :'<button class="bigbtn" id="nextBtn">下一关：'+LEVELS[idx+1].name+" ›</button>")+
+    '<button class="ghostbtn" id="homeBtn">回市集逛逛</button>'+
+    '<button class="ghostbtn" id="replayBtn">重玩这一关刷分</button>'+
+    "</div></section>";
+  var nb=$("#nextBtn");if(nb)nb.addEventListener("click",function(){pop(2);startLevel(idx+1)});
+  var sb=$("#seeBless");if(sb)sb.addEventListener("click",function(){
+    $("#finalScore").textContent=totalScore();
+    $("#finalEggs").textContent=eggTotal()+"/4";
+    $("#winOverlay").classList.add("show");
+  });
+  $("#homeBtn").addEventListener("click",showHome);
+  $("#replayBtn").addEventListener("click",function(){startLevel(idx)});
+}
+function failPanel(idx,msg){
+  clearTimers();
+  tone(330,0.4,"triangle",0.14,220);
+  main.innerHTML='<section class="panel result">'+
+    '<div class="big-stamp" style="border-color:#8a90bd;background:rgba(90,100,160,.35);box-shadow:none">差一点</div>'+
+    "<h2>就差一点点</h2><p>"+msg+"</p>"+
+    '<div class="btncol"><button class="bigbtn" id="retryBtn">再来一次</button>'+
+    '<button class="ghostbtn" id="homeBtn2">回市集逛逛</button></div></section>';
+  $("#retryBtn").addEventListener("click",function(){startLevel(idx)});
+  $("#homeBtn2").addEventListener("click",showHome);
+}
+
+/* ================= level 1: 糖葫芦串串 ================= */
+var FRUITS={
+  "山楂":"f-shanzha","草莓":"f-caomei","葡萄":"f-putao","橘子":"f-juzi","猕猴桃":"f-mihoutao"
+};
+function level1(){
+  var rounds=[
+    ["山楂","草莓","葡萄","橘子","山楂"],
+    ["草莓","猕猴桃","山楂","葡萄","橘子","草莓"]
+  ];
+  var round=0,pos=0,mistakes=0,timeLeft=45,done=false,transitioning=false;
+  main.innerHTML='<section class="panel">'+panelHead(0,
+      '<div class="timerwrap"><div class="timerbar"><div class="timerfill" id="tFill"></div></div>'+
+      '<div class="timertext" id="tText">45 秒</div></div>')+
+    "<h2>糖葫芦串串</h2>"+
+    '<p class="rule" id="l1rule">照着上面的顺序点水果，串满两串糖葫芦。点错扣 2 秒哦。</p>'+
+    '<div class="order" id="order"></div>'+
+    '<div class="skewer-zone" id="skewer"><div class="glaze">冰 糖 壳</div><div class="stick"></div></div>'+
+    '<div class="tray" id="tray"></div></section>';
+  bindBack();
+  var tray=$("#tray");
+  Object.keys(FRUITS).forEach(function(name){
+    var b=document.createElement("button");
+    b.className="fruit-btn";b.setAttribute("aria-label",name);
+    b.innerHTML='<span class="fruit-ball '+FRUITS[name]+'"></span><span>'+name+"</span>";
+    b.addEventListener("click",function(){pick(name,b)});
+    tray.appendChild(b);
+  });
+  function renderOrder(){
+    $("#order").innerHTML=rounds[round].map(function(f,i){
+      return '<span class="chip'+(i<pos?" done":i===pos?" cur":"")+'">'+f+"</span>";
+    }).join("");
+  }
+  function clearSkewer(){
+    var zone=$("#skewer");
+    zone.querySelectorAll(".sk-fruit").forEach(function(el){el.remove()});
+  }
+  function pick(name,btn){
+    if(done||transitioning)return;
+    audio();
+    if(name===rounds[round][pos]){
+      pop(pos);
+      var zone=$("#skewer");
+      var el=document.createElement("div");
+      el.className="sk-fruit "+FRUITS[name];
+      var total=rounds[round].length;
+      el.style.top=(150-pos*(total>5?27:32))+"px";
+      el.style.width=el.style.height=(total>5?46:52)+"px";
+      zone.appendChild(el);
+      pos++;renderOrder();
+      if(pos>=rounds[round].length){
+        round++;pos=0;
+        if(round>=rounds.length){
+          done=true;
+          var score=Math.max(60,120+timeLeft*2-mistakes*6);
+          later(650,function(){
+            completeLevel(0,score,"两串糖葫芦串好啦，冰糖壳亮晶晶的，新的一年甜甜蜜蜜！");
+          });
+        }else{
+          chime();toast("第一串完成！再来一串长的");
+          $("#l1rule").textContent="第二串来啦，顺序更长，看仔细哦。";
+          transitioning=true;
+          later(700,function(){clearSkewer();renderOrder();transitioning=false});
+        }
+      }
+    }else{
+      mistakes++;timeLeft=Math.max(0,timeLeft-2);
+      tone(200,0.2,"square",0.07,140);
+      btn.classList.remove("shake");void btn.offsetWidth;btn.classList.add("shake");
+      toast("顺序不对，扣 2 秒",1200);
+      updateTimer();
+    }
+  }
+  function updateTimer(){
+    var f=$("#tFill"),t=$("#tText");if(!f)return;
+    f.style.width=(timeLeft/45*100)+"%";
+    f.classList.toggle("low",timeLeft<=10);
+    t.textContent=timeLeft+" 秒";
+  }
+  renderOrder();updateTimer();
+  every(1000,function(){
+    if(done)return;
+    timeLeft--;updateTimer();
+    if(timeLeft<=0){done=true;failPanel(0,"糖浆都凉啦，糖葫芦没串完。再试一次，手速快一点！")}
+  });
+}
+
+/* ================= level 2: 猜灯谜 ================= */
+function level2(){
+  var riddles=[
+    {q:"什么东西越洗越脏？",opts:["毛巾","水","肥皂"],ans:1},
+    {q:"什么门永远关不上？",opts:["球门","防盗门","校门"],ans:0},
+    {q:"红红灯笼高高挂，猜一个字：<br>「一人一张口，口下长只手」",opts:["拿","合","拾"],ans:0}
+  ];
+  var idx=0,wrong=0,locked=false;
+  main.innerHTML='<section class="panel">'+panelHead(1)+
+    "<h2>猜灯谜</h2>"+
+    '<p class="rule">答对一道点亮一盏花灯，三盏全亮才算过关。</p>'+
+    '<div class="riddle-lanterns"><div class="r-lantern"></div><div class="r-lantern"></div><div class="r-lantern"></div></div>'+
+    '<div class="q-progress" id="qProg"></div>'+
+    '<div class="riddle-q" id="riddleQ"></div>'+
+    '<div class="choices" id="choices"></div></section>';
+  bindBack();
+  function renderQ(){
+    locked=false;
+    $("#qProg").textContent="第 "+(idx+1)+" / 3 道";
+    $("#riddleQ").innerHTML=riddles[idx].q;
+    var box=$("#choices");box.innerHTML="";
+    riddles[idx].opts.forEach(function(opt,i){
+      var b=document.createElement("button");
+      b.className="choice";b.textContent=opt;
+      b.addEventListener("click",function(){
+        if(locked)return;audio();
+        if(i===riddles[idx].ans){
+          locked=true;b.classList.add("right");chime();
+          document.querySelectorAll(".r-lantern")[idx].classList.add("lit");
+          idx++;
+          if(idx>=riddles.length){
+            later(900,function(){
+              completeLevel(1,Math.max(70,160-wrong*20),"三盏花灯全亮啦，灯火通明，好运一整年！");
+            });
+          }else later(850,renderQ);
+        }else{
+          wrong++;b.classList.add("wrong");b.disabled=true;
+          tone(220,0.25,"triangle",0.12,160);
+          toast("不对哦，再想想",1300);
+        }
+      });
+      box.appendChild(b);
+    });
+  }
+  renderQ();
+}
+
+/* ================= level 3: 套圈赢大奖 ================= */
+function level3(){
+  var prizes=[
+    {name:"熊猫玩偶",val:30,x:14,color:"radial-gradient(circle at 38% 30%,#ffffff,#dfe3ee 62%,#aab2cc)"},
+    {name:"小兔玩偶",val:20,x:38,color:"radial-gradient(circle at 38% 30%,#ffd9ec,#ff9ec7 62%,#e56ba4)"},
+    {name:"金猪玩偶",val:50,x:62,color:"radial-gradient(circle at 38% 30%,#ffe9a8,#ffb84d 62%,#e08a1a)"},
+    {name:"小马玩偶",val:30,x:86,color:"radial-gradient(circle at 38% 30%,#c9e7ff,#6db3f2 62%,#3a7bd5)"}
+  ];
+  var rings=5,hits=0,score=0,throwing=false,won=[false,false,false,false];
+  var aimX=50,startT=performance.now();
+  main.innerHTML='<section class="panel">'+panelHead(2)+
+    "<h2>套圈赢大奖</h2>"+
+    '<p class="rule">圈圈左右晃动，看准时机点「扔圈」，套中 3 个玩偶过关。金猪最值钱！</p>'+
+    '<div class="ring-info"><span>剩余圈圈 <b id="ringsLeft">5</b></span><span>已套中 <b id="hitsNum">0</b> / 3</span><span>得分 <b id="ringScore">0</b></span></div>'+
+    '<div class="ring-stage" id="stage"><div class="aimline" id="aim"></div><div class="ring" id="ring"></div>'+
+    prizes.map(function(p,i){
+      return '<div class="prize" id="prize'+i+'" style="left:'+p.x+'%">'+
+        '<div class="won-ring"></div>'+
+        '<div class="plush" style="background:'+p.color+'"><span class="eyes"><i></i><i></i></span><span class="nose"></span></div>'+
+        '<span class="pname">'+p.name+'</span><span class="pval">'+p.val+" 分</span></div>";
+    }).join("")+"</div>"+
+    '<button class="bigbtn" id="throwBtn">扔 圈 ！</button></section>';
+  bindBack();
+  var ring=$("#ring"),aim=$("#aim"),stage=$("#stage");
+  function aimLoop(now){
+    if(!throwing){
+      var t=(now-startT)/1000;
+      aimX=50+Math.sin(t*2.5)*40;
+      ring.style.left=aimX+"%";aim.style.left=aimX+"%";
+    }
+    rafId=requestAnimationFrame(aimLoop);
+  }
+  rafId=requestAnimationFrame(aimLoop);
+  $("#throwBtn").addEventListener("click",function(){
+    if(throwing||rings<=0)return;
+    audio();throwing=true;rings--;
+    $("#ringsLeft").textContent=rings;
+    tone(600,0.35,"sine",0.1,1100);
+    var stageH=stage.clientHeight;
+    var anim=ring.animate([
+      {top:"44px",transform:"translate(-50%,-50%) scale(1) rotateX(0deg)"},
+      {top:(stageH*0.52)+"px",transform:"translate(-50%,-50%) scale(1.18) rotateX(38deg)",offset:0.55},
+      {top:(stageH-118)+"px",transform:"translate(-50%,-50%) scale(1.05) rotateX(62deg)"}
+    ],{duration:520,easing:"cubic-bezier(.3,.7,.4,1)",fill:"forwards"});
+    anim.onfinish=function(){
+      var best=-1,bestDiff=999;
+      prizes.forEach(function(p,i){
+        var d=Math.abs(p.x-aimX);
+        if(d<bestDiff){bestDiff=d;best=i}
+      });
+      if(bestDiff<=10&&!won[best]){
+        won[best]=true;hits++;score+=prizes[best].val;
+        $("#prize"+best).classList.add("won");
+        chime();toast("套中啦！"+prizes[best].name+" +"+prizes[best].val+" 分",1800);
+        smallBurstAt(best);
+      }else if(bestDiff<=10&&won[best]){
+        toast("这个已经套中过啦，换一个",1500);tone(300,0.2,"triangle",0.1,220);
+      }else{
+        toast("差一点点，圈圈落地啦",1400);tone(240,0.25,"triangle",0.11,150);
+        noiseBurst(0.12,0.08,700);
+      }
+      $("#hitsNum").textContent=hits;
+      $("#ringScore").textContent=score;
+      later(620,function(){
+        anim.cancel();
+        ring.style.top="44px";
+        throwing=false;startT=performance.now()-Math.asin(Math.max(-1,Math.min(1,(aimX-50)/40)))/2.5*1000;
+        if(hits>=3&&rings===0||hits>=3&&won.every(Boolean)){
+          finish();
+        }else if(rings===0){
+          if(hits>=3)finish();
+          else failPanel(2,"只套中了 "+hits+" 个玩偶，还差 "+(3-hits)+" 个。瞄准玩偶正上方再扔！");
+        }else if(hits+(rings)<3){
+          failPanel(2,"圈圈不够啦，只套中 "+hits+" 个。再来一局，稳住时机！");
+        }
+      });
+    };
+  });
+  function smallBurstAt(i){
+    var el=$("#prize"+i);if(!el)return;
+    var r=el.getBoundingClientRect();
+    explode(r.left+r.width/2,r.top+20,HUES[i%HUES.length],"circle");
+  }
+  function finish(){
+    completeLevel(2,score+hits*15,"套中 "+hits+" 个玩偶，老板都夸你手气好，抱着大奖回家过年！");
+  }
+}
+
+/* ================= level 4: 捏饺子 ================= */
+function level4(){
+  var need=6,perDumpling=5,made=0,taps=0,timeLeft=22,done=false,goldFound=false;
+  main.innerHTML='<section class="panel">'+panelHead(3,
+      '<div class="timerwrap"><div class="timerbar"><div class="timerfill" id="tFill"></div></div>'+
+      '<div class="timertext" id="tText">22 秒</div></div>')+
+    "<h2>捏饺子</h2>"+
+    '<p class="rule">快速点按大饺子，每捏 5 下包好一个，包满 6 个过关。听说有一只带硬币的幸运饺子……</p>'+
+    '<div class="dumpling-stage">'+
+      '<div class="steamer" id="steamer">'+
+        '<div class="slot"></div><div class="slot"></div><div class="slot"></div>'+
+        '<div class="slot"></div><div class="slot"></div><div class="slot"></div>'+
+      "</div>"+
+      '<button id="bigDumpling" aria-label="捏饺子"><span class="face">捏 我</span></button>'+
+      '<div class="pinch-progress"><div class="pinch-fill" id="pinchFill"></div></div>'+
+      '<div class="pinch-text" id="pinchText">已包好 0 / 6 个</div>'+
+      '<button id="goldEgg" aria-label="角落里的小饺子"><span class="sparkle">✦</span><span class="mini-dumpling gold" style="display:block"></span></button>'+
+    "</div></section>";
+  bindBack();
+  var big=$("#bigDumpling");
+  function updateTimer(){
+    var f=$("#tFill"),t=$("#tText");if(!f)return;
+    f.style.width=(timeLeft/22*100)+"%";
+    f.classList.toggle("low",timeLeft<=6);
+    t.textContent=timeLeft+" 秒";
+  }
+  updateTimer();
+  every(1000,function(){
+    if(done)return;
+    timeLeft--;updateTimer();
+    if(timeLeft<=0){done=true;failPanel(3,"饺子还没包完，面皮都干啦。手指动起来，再快一点！")}
+  });
+  big.addEventListener("click",function(){
+    if(done)return;
+    audio();taps++;
+    pop(taps%perDumpling);
+    big.classList.remove("squash");void big.offsetWidth;big.classList.add("squash");
+    var inCurrent=taps%perDumpling;
+    $("#pinchFill").style.width=(inCurrent/perDumpling*100)+"%";
+    if(inCurrent===0){
+      made++;
+      var slot=$("#steamer").children[made-1];
+      var isGold=(made===4);
+      slot.innerHTML='<div class="mini-dumpling'+(isGold?" gold":"")+' pop-in"></div>';
+      $("#pinchFill").style.width="0%";
+      if(isGold){
+        chime();toast("幸运硬币饺子出现啦！吃到的人新年发大财",2400);
+        var r=slot.getBoundingClientRect();
+        explode(r.left+r.width/2,r.top,48,"circle");
+      }
+      if(made>=need){
+        done=true;
+        later(700,function(){
+          completeLevel(3,110+timeLeft*4,"六个饺子包好啦，硬币饺子也在里面，新年财源滚滚！");
+        });
+      }
+    }
+    $("#pinchText").textContent="已包好 "+made+" / 6 个"+(made<need?" · 这一只捏了 "+(taps%perDumpling)+" / 5 下":"");
+  });
+  $("#goldEgg").addEventListener("click",function(){
+    if(goldFound){toast("金饺子已经找到啦");return}
+    goldFound=true;audio();
+    var r=this.getBoundingClientRect();
+    explode(r.left+r.width/2,r.top,48,"circle");
+    this.style.opacity="0.35";
+    if(!findEgg("gold-dumpling","角落里藏着一只金饺子！",88)){
+      toast("金饺子闪闪发光");
+    }
+  });
+}
+
+/* ================= level 5: 倒计时敲钟 ================= */
+function level5(){
+  var speeds=[150,195,245]; /* deg per second */
+  var strike=0,misses=0,perfects=0,angle=-150,lastT=performance.now(),paused=false,done=false;
+  main.innerHTML='<section class="panel">'+panelHead(4)+
+    "<h2>倒计时敲钟</h2>"+
+    '<p class="rule">指针转到 12 点的金色区域时点「敲钟」，敲响 3 下，零点就到啦。越准分越高，指针会越来越快！</p>'+
+    '<div class="clock-zone">'+
+      '<div class="bell-wrap"><div class="bell" id="bell"></div></div>'+
+      '<div class="clock"><div class="target"></div>'+
+        '<span class="n12">12</span><span class="n3">3</span><span class="n6">6</span><span class="n9">9</span>'+
+        '<div class="hand" id="hand"></div><div class="hub"></div></div>'+
+      '<div class="strike-pips"><span class="pip" id="pip0">1</span><span class="pip" id="pip1">2</span><span class="pip" id="pip2">3</span></div>'+
+      '<div class="judge" id="judge">准备好，盯住指针…</div>'+
+    "</div>"+
+    '<button class="bigbtn" id="ringBtn" style="font-size:20px;padding:17px">敲 钟 ！</button></section>';
+  bindBack();
+  var hand=$("#hand");
+  function loopHand(now){
+    var dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
+    if(!paused&&!done){
+      angle+=speeds[Math.min(strike,2)]*dt;
+      if(angle>180)angle-=360;
+      hand.style.transform="rotate("+angle+"deg)";
+    }
+    rafId=requestAnimationFrame(loopHand);
+  }
+  rafId=requestAnimationFrame(loopHand);
+  $("#ringBtn").addEventListener("click",function(){
+    if(paused||done)return;
+    audio();
+    var diff=Math.abs(((angle+180)%360+360)%360-180); /* distance to 0 (top), 0..180 */
+    diff=Math.min(diff,360-diff);
+    var bell=$("#bell");
+    if(diff<=24){
+      var perfect=diff<=9;
+      if(perfect)perfects++;
+      paused=true;
+      angle=0;hand.style.transform="rotate(0deg)";
+      bell.classList.remove("swing");void bell.offsetWidth;bell.classList.add("swing");
+      bellSound(perfect);
+      $("#pip"+strike).classList.add("hit");
+      $("#judge").textContent=perfect?"完美！正中零点！":"敲响啦！第 "+(strike+1)+" 下";
+      explode(W/2,H*0.3,48,"circle");
+      strike++;
+      if(strike>=3){
+        done=true;
+        $("#judge").textContent="零点到啦——新年快乐！";
+        later(1000,function(){
+          completeLevel(4,Math.max(90,210+perfects*35-misses*18),
+            "大钟敲响，旧年翻篇，新年开场。烟花雨来啦！");
+        });
+      }else{
+        later(1050,function(){
+          angle=-150;paused=false;lastT=performance.now();
+          $("#judge").textContent="指针加速了，盯住…";
+        });
+      }
+    }else{
+      misses++;
+      bellSound(false);
+      bell.classList.remove("swing");void bell.offsetWidth;bell.classList.add("swing");
+      $("#judge").textContent=angle<0?"早了一点点，再等等…":"晚了一点点，下一圈！";
+      tone(180,0.3,"triangle",0.1,120);
+    }
+  });
+}
+
+/* ================= win overlay ================= */
+$("#againFireworks").addEventListener("click",function(){
+  audio();bigFireworksRain();toast("烟花雨再来一场！");
+});
+$("#backToMarket").addEventListener("click",function(){
+  $("#winOverlay").classList.remove("show");
+  showHome();
+});
+var blessOpened=false;
+$("#blessCard").addEventListener("click",function(){
+  audio();
+  if(blessOpened){smallFireworks();return}
+  blessOpened=true;
+  this.classList.add("open");
+  this.innerHTML="<span><b>隐藏祝福</b><br>五关全通的人，今年运气不会差。<br>愿你把日子过成烟花：<br>热烈、明亮、值得被看见。<br>—— 跨年市集 敬上</span>";
+  if(!state.eggs["bless-card"]){
+    findEgg("bless-card","集齐五枚印章，隐藏祝福卡解锁！",99);
+    $("#finalScore").textContent=totalScore();
+    $("#finalEggs").textContent=eggTotal()+"/4";
+  }
+  smallFireworks();
+});
+
+/* prevent double-tap zoom scroll bounce on game buttons */
+document.addEventListener("dblclick",function(e){e.preventDefault()});
+
+refreshStatus();
+showHome();
+/* welcome sparkle */
+setTimeout(function(){
+  launchRocket(W*0.24,H*0.2,320);launchRocket(W*0.78,H*0.16,48);
+},600);
+})();
+</script>
+</body>
+</html>
