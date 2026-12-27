@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>解压键盘</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --ink:#3a2b33; --ink-soft:#8a7480; --card:rgba(255,255,255,.72); --card-line:rgba(58,43,51,.08);
+    --page-a:#ffe9f2; --page-b:#e3f2ff; --blob:#ffb7d5;
+    --depth:7px; --rebound:200ms; --ease:cubic-bezier(.34,1.56,.64,1); --squash-x:1.03; --squash-y:.94;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --ink:#f6e9ef; --ink-soft:#b9a3ae; --card:rgba(38,28,36,.72); --card-line:rgba(255,255,255,.1);
+      --page-a:#241a26; --page-b:#16202e; }
+  }
+  html,body{ height:100%; }
+  body{
+    margin:0; color:var(--ink); overflow-x:hidden; overscroll-behavior:none;
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    background:
+      radial-gradient(560px 380px at 12% -6%, var(--blob) 0%, transparent 62%),
+      radial-gradient(520px 420px at 96% 12%, var(--page-b) 0%, transparent 60%),
+      linear-gradient(165deg, var(--page-a), var(--page-b));
+    transition:background .6s ease;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  body::before{ content:""; position:fixed; inset:0; pointer-events:none; opacity:.5;
+    background-image:radial-gradient(rgba(255,255,255,.55) 1.6px, transparent 1.7px);
+    background-size:26px 26px; }
+  @media (prefers-color-scheme: dark){ body::before{ opacity:.14; } }
+  .wrap{ position:relative; max-width:560px; margin:0 auto; padding:14px 16px 20px;
+    min-height:100dvh; display:flex; flex-direction:column; gap:12px; }
+  button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; touch-action:manipulation; }
+  button:focus-visible{ outline:3px solid #ff8fb8; outline-offset:2px; }
+
+  /* ---------- status ---------- */
+  .status{ display:flex; align-items:center; gap:12px; background:var(--card);
+    border:1px solid var(--card-line); border-radius:20px; padding:10px 14px;
+    backdrop-filter:blur(10px); box-shadow:0 8px 24px rgba(120,60,90,.10); }
+  .meter{ flex:1; min-width:0; }
+  .meter-top{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .meter-top b{ font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif; font-weight:400; font-size:16px; letter-spacing:.06em; }
+  .meter-top span{ font-size:12px; color:var(--ink-soft); white-space:nowrap; }
+  .bar{ height:10px; border-radius:99px; background:rgba(128,90,110,.16); margin-top:6px; overflow:hidden; }
+  .bar i{ display:block; height:100%; width:0%; border-radius:99px;
+    background:linear-gradient(90deg,#ff9ec4,#ffb35c,#7ed6a5,#6fc3ff);
+    transition:width .35s cubic-bezier(.34,1.3,.64,1); }
+  .stats{ display:flex; gap:14px; text-align:center; }
+  .stats div b{ display:block; font-family:"Baloo 2",sans-serif; font-size:20px; line-height:1; }
+  .stats div span{ font-size:11px; color:var(--ink-soft); }
+  .stats .combo.hot b{ color:#ff5f8f; }
+  .toggles{ display:flex; flex-direction:column; gap:6px; }
+  .toggles button{ width:38px; height:38px; border-radius:13px; display:grid; place-items:center;
+    background:rgba(128,90,110,.12); transition:transform .15s, background .2s; }
+  .toggles button:active{ transform:scale(.9); }
+  .toggles button.off{ opacity:.38; }
+  .toggles svg{ width:20px; height:20px; }
+
+  /* ---------- style shelf ---------- */
+  .shelf-label{ display:flex; justify-content:space-between; align-items:baseline; padding:0 2px; }
+  .shelf-label b{ font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif; font-weight:400; font-size:16px; letter-spacing:.08em; }
+  .shelf-label span{ font-size:12px; color:var(--ink-soft); }
+  .shelf{ display:flex; gap:10px; overflow-x:auto; padding:9px 2px 8px; margin:0 -16px;
+    padding-left:16px; padding-right:16px; scroll-snap-type:x proximity; scroll-padding-left:16px;
+    scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .shelf::-webkit-scrollbar{ display:none; }
+  .thumb{ flex:0 0 auto; width:78px; scroll-snap-align:start; text-align:center; padding:0; }
+  .thumb .mini{ height:62px; border-radius:16px; padding:8px; position:relative;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.55), inset 0 -6px 10px rgba(0,0,0,.14), 0 6px 14px rgba(90,50,70,.18);
+    display:grid; grid-template-columns:repeat(4,1fr); gap:4px; align-content:center;
+    transition:transform .25s cubic-bezier(.34,1.56,.64,1); }
+  .thumb .mini i{ height:13px; border-radius:5px; background:rgba(255,255,255,.5);
+    box-shadow:inset 0 2px 2px rgba(255,255,255,.8), inset 0 -3px 4px rgba(0,0,0,.15); }
+  .thumb .mini i:nth-child(3n){ border-radius:99px; }
+  .thumb .mini i:nth-child(5){ grid-column:span 2; }
+  .thumb em{ display:block; font-style:normal; font-size:12px; margin-top:6px; color:var(--ink-soft);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .thumb.sel .mini{ transform:translateY(-4px) scale(1.05); outline:3px solid #ff8fb8; outline-offset:2px; }
+  .thumb.sel em{ color:var(--ink); font-weight:700; }
+  .thumb:active .mini{ transform:scale(.94); }
+
+  /* ---------- stage ---------- */
+  .stage-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 2px; }
+  .stage-head h1{ margin:0; font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif; font-weight:400;
+    font-size:26px; letter-spacing:.05em; line-height:1.1; }
+  .stage-head h1 small{ display:block; font-family:"Baloo 2",sans-serif; font-size:12px;
+    letter-spacing:.28em; color:var(--ink-soft); margin-top:2px; }
+  .shuffle{ flex:0 0 auto; min-height:40px; padding:0 16px; border-radius:99px; font-weight:700; font-size:14px;
+    color:#fff; background:linear-gradient(135deg,#ff8fb8,#ff6f91);
+    box-shadow:0 6px 16px rgba(255,111,145,.4), inset 0 2px 0 rgba(255,255,255,.5);
+    transition:transform .15s; }
+  .shuffle:active{ transform:scale(.92); }
+
+  .stage{ position:relative; padding-top:40px; }
+  .strap{ position:absolute; top:0; left:50%; transform:translateX(-50%); width:64px; height:64px;
+    border:9px solid var(--strap,#ff9ec4); border-radius:50% 50% 46% 46%;
+    box-shadow:inset 0 3px 5px rgba(255,255,255,.6), 0 4px 10px rgba(90,50,70,.2); z-index:0; }
+  .strap::after{ content:""; position:absolute; left:50%; bottom:-13px; transform:translateX(-50%);
+    width:22px; height:22px; border-radius:50%;
+    background:radial-gradient(circle at 32% 28%, #fff, var(--strap,#ff9ec4) 62%);
+    box-shadow:0 3px 7px rgba(90,50,70,.3); }
+  .board{ position:relative; z-index:1; border-radius:38px; padding:16px 14px 18px;
+    background:linear-gradient(160deg, var(--body-a), var(--body-b));
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.65), inset 0 -14px 26px rgba(0,0,0,.20),
+      inset 0 0 0 2px rgba(255,255,255,.22), 0 24px 44px rgba(90,50,70,.30);
+    touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .board::before,.board::after{ content:""; position:absolute; width:11px; height:11px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #fff, rgba(0,0,0,.28) 75%);
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.4); top:12px; }
+  .board::before{ left:14px; } .board::after{ right:14px; }
+  .plate{ border-radius:28px; padding:12px 10px;
+    background:linear-gradient(170deg, var(--plate-a), var(--plate-b));
+    box-shadow:inset 0 4px 14px rgba(0,0,0,.28), inset 0 -2px 0 rgba(255,255,255,.35); }
+  .keys-wrap{ display:flex; gap:9px; align-items:stretch; }
+  .keys-wrap.side-left{ flex-direction:row-reverse; }
+  .keys-wrap.side-top{ flex-direction:column; }
+  .main-grid{ flex:1; display:grid; grid-template-columns:repeat(5,1fr); gap:9px; }
+  .board.flip{ animation:flip .55s cubic-bezier(.34,1.3,.64,1); }
+  @keyframes flip{ 0%{ transform:perspective(900px) rotateY(-72deg) scale(.92); opacity:.4; }
+    60%{ transform:perspective(900px) rotateY(9deg) scale(1.02); opacity:1; }
+    100%{ transform:none; } }
+
+  /* ---------- keys ---------- */
+  .key{ position:relative; height:64px; padding:0; border-radius:18px; }
+  .key.span2{ grid-column:span 2; } .key.span3{ grid-column:span 3; } .key.span4{ grid-column:span 4; }
+  .key .stem{ position:absolute; left:50%; top:54%; width:34%; aspect-ratio:1; transform:translate(-50%,-50%);
+    border-radius:22%; background:var(--stem); opacity:.85; filter:blur(.4px);
+    box-shadow:0 0 0 5px color-mix(in srgb, var(--stem) 45%, transparent); }
+  .key .stem::before,.key .stem::after{ content:""; position:absolute; background:rgba(255,255,255,.75); border-radius:99px; }
+  .key .stem::before{ left:42%; top:8%; width:16%; height:84%; }
+  .key .stem::after{ top:42%; left:8%; height:16%; width:84%; }
+  .key .cap{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:6px;
+    border-radius:18px; color:var(--key-ink);
+    background:linear-gradient(155deg, color-mix(in srgb, var(--k1) 78%, transparent),
+      color-mix(in srgb, var(--k2) 82%, transparent) 72%);
+    box-shadow:inset 0 3px 0 rgba(255,255,255,.75), inset 0 -9px 14px rgba(0,0,0,.16),
+      inset 3px 0 7px rgba(255,255,255,.28), 0 7px 0 var(--key-edge), 0 12px 16px rgba(60,30,45,.28);
+    transition:transform var(--rebound) var(--ease), box-shadow var(--rebound) ease;
+    will-change:transform; }
+  .key .cap::before{ content:""; position:absolute; left:9%; top:6%; width:46%; height:34%;
+    border-radius:99px; background:linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0));
+    transform:rotate(-8deg); pointer-events:none; }
+  .key .cap svg.icon{ width:34px; height:34px; position:relative; filter:drop-shadow(0 1px 0 rgba(255,255,255,.5)); }
+  .key.span2 .cap svg.icon, .key.span3 .cap svg.icon, .key.span4 .cap svg.icon{ width:30px; height:30px; }
+  .key.pressed .cap{ transform:translateY(var(--depth)) scale(var(--squash-x), var(--squash-y));
+    transition:transform 55ms ease-out, box-shadow 55ms ease-out;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.6), inset 0 -4px 8px rgba(0,0,0,.2),
+      0 2px 0 var(--key-edge), 0 4px 8px rgba(60,30,45,.3); }
+  .key.round .cap{ border-radius:50%; }
+  .key.round .cap::before{ left:16%; width:40%; }
+  .key.capsule .cap{ border-radius:99px; }
+  .key.space .cap{ border-radius:99px; }
+  .key.space .word{ font-family:"Baloo 2",sans-serif; font-weight:800; letter-spacing:.22em;
+    font-size:clamp(13px,4.2vw,19px); text-indent:.22em; white-space:nowrap; }
+  .key.enter .cap{ border-radius:0; clip-path:polygon(0 0,100% 0,100% 100%,38% 100%,38% 56%,0 56%);
+    justify-content:flex-end; padding-right:16%; }
+  .key.enter{ filter:drop-shadow(0 7px 0 var(--key-edge)) drop-shadow(0 12px 14px rgba(60,30,45,.25)); }
+  .key.enter.pressed{ filter:drop-shadow(0 2px 0 var(--key-edge)); }
+  .key.heart .cap,.key.star .cap{ background:none; box-shadow:none; border-radius:0; }
+  .key.heart .cap::before,.key.star .cap::before{ display:none; }
+  .key.heart,.key.star{ filter:drop-shadow(0 7px 0 var(--key-edge)) drop-shadow(0 12px 14px rgba(60,30,45,.25)); }
+  .key.heart.pressed,.key.star.pressed{ filter:drop-shadow(0 2px 0 var(--key-edge)); }
+  .key .shape-svg{ position:absolute; inset:0; width:100%; height:100%; }
+  .key.heart .cap svg.icon,.key.star .cap svg.icon{ width:24px; height:24px; margin-top:4px; }
+  .key.pop{ animation:pop .45s cubic-bezier(.34,1.8,.64,1) backwards; }
+  @keyframes pop{ 0%{ transform:scale(.4) translateY(16px); opacity:0; }
+    60%{ transform:scale(1.1) translateY(-4px); opacity:1; } 100%{ transform:none; opacity:1; } }
+
+  .keys-wrap .side-key{ flex:0 0 17.5%; min-width:52px; height:auto; }
+  .side-key .cap{ flex-direction:column; border-radius:26px; padding:12px 4px; }
+  .side-key .cap svg.icon{ width:44px; height:44px; }
+  .side-key .side-word{ font-family:"Baloo 2",sans-serif; font-weight:800; letter-spacing:.3em;
+    writing-mode:vertical-rl; font-size:14px; }
+  .keys-wrap.side-top .side-key{ flex:none; height:58px; }
+  .keys-wrap.side-top .side-key .cap{ flex-direction:row; border-radius:99px; padding:6px 18px; }
+  .keys-wrap.side-top .side-key .cap svg.icon{ width:38px; height:38px; }
+  .keys-wrap.side-top .side-key .side-word{ writing-mode:horizontal-tb; font-size:17px; }
+
+  .toast{ position:absolute; left:50%; top:44%; transform:translate(-50%,-50%) scale(.8); z-index:5;
+    font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif; font-size:30px; color:#fff; pointer-events:none;
+    text-shadow:0 3px 0 rgba(200,70,110,.55), 0 8px 22px rgba(120,40,80,.45); opacity:0; white-space:nowrap; }
+  .toast.show{ animation:toast 1.15s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes toast{ 0%{ opacity:0; transform:translate(-50%,-30%) scale(.7); }
+    22%{ opacity:1; transform:translate(-50%,-58%) scale(1.12); }
+    38%{ transform:translate(-50%,-62%) scale(1); }
+    78%{ opacity:1; } 100%{ opacity:0; transform:translate(-50%,-95%) scale(.96); } }
+  .particle{ position:absolute; z-index:4; pointer-events:none; border-radius:50%; }
+
+  /* ---------- switch panel ---------- */
+  .panel{ background:var(--card); border:1px solid var(--card-line); border-radius:20px;
+    padding:12px 14px 14px; backdrop-filter:blur(10px); box-shadow:0 8px 24px rgba(120,60,90,.10); }
+  .panel-head{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:10px; }
+  .panel-head b{ font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif; font-weight:400; font-size:16px; letter-spacing:.08em; }
+  .panel-head span{ font-size:12px; color:var(--ink-soft); text-align:right; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{ min-height:40px; padding:6px 13px; border-radius:99px; font-size:14px; font-weight:700;
+    display:inline-flex; align-items:center; gap:7px; background:rgba(128,90,110,.11);
+    transition:transform .15s, background .2s, color .2s; }
+  .chip i{ width:12px; height:12px; border-radius:50%; background:var(--dot);
+    box-shadow:inset 0 2px 2px rgba(255,255,255,.7), 0 1px 3px rgba(0,0,0,.25); }
+  .chip small{ font-weight:400; font-size:11px; opacity:.75; }
+  .chip:active{ transform:scale(.92); }
+  .chip.sel{ background:var(--ink); color:#fff; }
+  @media (prefers-color-scheme: dark){ .chip.sel{ background:#f6e9ef; color:#2a1e26; } }
+  .hint{ text-align:center; font-size:13px; color:var(--ink-soft); margin:0; letter-spacing:.04em; }
+  @media (max-width:480px){
+    .key{ height:57px; } .main-grid{ gap:7px; } .keys-wrap{ gap:7px; }
+    .board{ padding:14px 11px 16px; } .plate{ padding:10px 8px; }
+    .key.space .cap svg.icon:first-of-type{ display:none; }
+    .key.space .cap svg.icon{ width:22px; height:22px; }
+  }
+  @media (max-width:380px){ .key{ height:53px; } .key .cap svg.icon{ width:29px; height:29px; } }
+  @media (min-width:700px){ .key{ height:74px; } .wrap{ padding-top:22px; } }
+  @media (prefers-reduced-motion: reduce){
+    .board.flip,.key.pop,.toast.show{ animation:none !important; }
+    .key .cap{ transition-duration:60ms !important; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="status" aria-label="解压进度">
+    <div class="meter">
+      <div class="meter-top"><b>解压值</b><span id="levelName">有点紧绷</span></div>
+      <div class="bar"><i id="barFill"></i></div>
+    </div>
+    <div class="stats">
+      <div><b id="count">0</b><span>按压</span></div>
+      <div class="combo" id="comboBox"><b id="combo">0</b><span>连击</span></div>
+    </div>
+    <div class="toggles">
+      <button id="soundBtn" aria-label="声音开关" aria-pressed="true"></button>
+      <button id="vibeBtn" aria-label="震动开关" aria-pressed="true"></button>
+    </div>
+  </section>
+
+  <div>
+    <div class="shelf-label"><b>款式货架</b><span>横滑挑选 · 10 款</span></div>
+    <nav class="shelf" id="shelf" aria-label="键盘款式"></nav>
+  </div>
+
+  <div class="stage-head">
+    <h1><span id="styleName">巧克力猫咪</span><small id="styleSub">KITTEN · 青轴</small></h1>
+    <button class="shuffle" id="shuffleBtn">随机换一款</button>
+  </div>
+
+  <section class="stage" id="stage">
+    <div class="strap" id="strap" aria-hidden="true"></div>
+    <div class="board" id="board">
+      <div class="plate">
+        <div class="keys-wrap" id="keysWrap">
+          <div class="main-grid" id="mainGrid"></div>
+          <button class="key side-key" id="sideKey" aria-label="侧边大键"></button>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="toast" aria-hidden="true"></div>
+  </section>
+
+  <section class="panel" aria-label="轴体声音">
+    <div class="panel-head"><b>轴体声音</b><span id="switchDesc"></span></div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <p class="hint">随便按 · 手指划过滑奏 · 多指一起按 · 电脑可敲真键盘</p>
+</main>
+<script>
+"use strict";
+/* ================= cute line icons (inline SVG) ================= */
+var S = 'fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"';
+var F = 'fill="currentColor"';
+var W = 'fill="rgba(255,255,255,.65)"';
+var ICONS = {
+  cat:'<path '+S+' d="M10 16 L8 6 L18 11 M38 16 L40 6 L30 11"/><circle '+S+' cx="24" cy="27" r="15"/><circle '+F+' cx="18.5" cy="26" r="2.1"/><circle '+F+' cx="29.5" cy="26" r="2.1"/><path '+S+' d="M21.5 31 q2.5 2 5 0 M6 29 l6 1 M42 29 l-6 1"/>',
+  dog:'<ellipse '+S+' cx="10" cy="22" rx="5.5" ry="10" transform="rotate(14 10 22)"/><ellipse '+S+' cx="38" cy="22" rx="5.5" ry="10" transform="rotate(-14 38 22)"/><circle '+S+' cx="24" cy="26" r="14"/><circle '+F+' cx="19" cy="24" r="2"/><circle '+F+' cx="29" cy="24" r="2"/><ellipse '+F+' cx="24" cy="30" rx="3.4" ry="2.6"/><path '+S+' d="M24 33 v3 M20 38 q4 2.5 8 0"/>',
+  panda:'<circle '+F+' cx="11" cy="13" r="6"/><circle '+F+' cx="37" cy="13" r="6"/><circle '+S+' cx="24" cy="27" r="15"/><ellipse '+F+' cx="17.5" cy="25" rx="3.6" ry="4.6" transform="rotate(-18 17.5 25)"/><ellipse '+F+' cx="30.5" cy="25" rx="3.6" ry="4.6" transform="rotate(18 30.5 25)"/><circle fill="#fff" cx="18" cy="24" r="1.3"/><circle fill="#fff" cx="30" cy="24" r="1.3"/><ellipse '+F+' cx="24" cy="31.5" rx="2.6" ry="1.9"/>',
+  pig:'<path '+S+' d="M12 14 q-3-6 4-6 q4 0 4 5 M36 14 q3-6-4-6 q-4 0-4 5"/><circle '+S+' cx="24" cy="27" r="15"/><circle '+F+' cx="17.5" cy="24" r="2"/><circle '+F+' cx="30.5" cy="24" r="2"/><ellipse '+S+' cx="24" cy="31" rx="6" ry="4.4"/><circle '+F+' cx="21.6" cy="31" r="1.4"/><circle '+F+' cx="26.4" cy="31" r="1.4"/>',
+  bear:'<circle '+S+' cx="12" cy="13" r="6"/><circle '+S+' cx="36" cy="13" r="6"/><circle '+S+' cx="24" cy="27" r="15"/><circle '+F+' cx="18.5" cy="25" r="2"/><circle '+F+' cx="29.5" cy="25" r="2"/><ellipse '+S+' cx="24" cy="32" rx="6" ry="4.6"/><circle '+F+' cx="24" cy="30.4" r="1.9"/>',
+  rabbit:'<ellipse '+S+' cx="16" cy="12" rx="4.6" ry="10" transform="rotate(-8 16 12)"/><ellipse '+S+' cx="32" cy="12" rx="4.6" ry="10" transform="rotate(8 32 12)"/><circle '+S+' cx="24" cy="31" r="13"/><circle '+F+' cx="19.5" cy="30" r="1.9"/><circle '+F+' cx="28.5" cy="30" r="1.9"/><path '+S+' d="M22 35 q2 1.8 4 0"/>',
+  frog:'<circle '+S+' cx="15" cy="15" r="6"/><circle '+S+' cx="33" cy="15" r="6"/><circle '+F+' cx="15" cy="15" r="2"/><circle '+F+' cx="33" cy="15" r="2"/><path '+S+' d="M8 30 a16 13 0 0 0 32 0 a16 13 0 0 0-32 0"/><path '+S+' d="M16 31 q8 6 16 0"/><circle '+W+' cx="12" cy="29" r="3"/><circle '+W+' cx="36" cy="29" r="3"/>',
+  duck:'<circle '+S+' cx="21" cy="19" r="11"/><path '+S+' d="M30 20 q10-1 11 3 q-5 4-11 2"/><circle '+F+' cx="18" cy="17" r="2"/><path '+S+' d="M12 30 q-4 10 8 11 q15 1 17-9 q-12 4-25-2"/>',
+  star:'<path '+S+' d="M24 6 l5 11.5 L41.5 19 l-9.3 8.4 2.6 12.3 L24 33.6 13.2 39.7 15.8 27.4 6.5 19 19 17.5 Z"/>',
+  heart:'<path '+S+' d="M24 41 C10 30 6.5 21 10 13.5 C13 7 21 7.5 24 13 C27 7.5 35 7 38 13.5 C41.5 21 38 30 24 41Z"/>',
+  flower:'<circle '+S+' cx="24" cy="13" r="6.5"/><circle '+S+' cx="35" cy="21" r="6.5"/><circle '+S+' cx="31" cy="33" r="6.5"/><circle '+S+' cx="17" cy="33" r="6.5"/><circle '+S+' cx="13" cy="21" r="6.5"/><circle '+F+' cx="24" cy="23.5" r="3.4"/>',
+  paw:'<ellipse '+S+' cx="24" cy="31" rx="9" ry="7.5"/><ellipse '+S+' cx="10.5" cy="21" rx="3.6" ry="5" transform="rotate(-18 10.5 21)"/><ellipse '+S+' cx="18" cy="14.5" rx="3.8" ry="5.4" transform="rotate(-6 18 14.5)"/><ellipse '+S+' cx="30" cy="14.5" rx="3.8" ry="5.4" transform="rotate(6 30 14.5)"/><ellipse '+S+' cx="37.5" cy="21" rx="3.6" ry="5" transform="rotate(18 37.5 21)"/>',
+  cake:'<path '+S+' d="M9 26 h30 v13 a2 2 0 0 1-2 2 H11 a2 2 0 0 1-2-2Z"/><path '+S+' d="M9 26 q3.7 5 7.5 0 q3.7 5 7.5 0 q3.7 5 7.5 0 q3.7 5 7.5 0"/><path '+S+' d="M24 21 v-6"/><circle '+S+' cx="24" cy="10.5" r="3.6"/><circle '+F+' cx="16" cy="34" r="1.7"/><circle '+F+' cx="24" cy="34" r="1.7"/><circle '+F+' cx="32" cy="34" r="1.7"/>',
+  strawberry:'<path '+S+' d="M24 42 C13 33 10 24 14 17.5 C18 11.5 30 11.5 34 17.5 C38 24 35 33 24 42Z"/><path '+S+' d="M14 16 q10-7 20 0 M24 12 q0-5 4-7"/><circle '+F+' cx="18.5" cy="24" r="1.5"/><circle '+F+' cx="24" cy="28" r="1.5"/><circle '+F+' cx="29.5" cy="24" r="1.5"/><circle '+F+' cx="21" cy="33" r="1.5"/><circle '+F+' cx="27" cy="33" r="1.5"/>',
+  cherry:'<path '+S+' d="M30 7 q-8 8-12 17 M30 7 q4 9 2 18"/><path '+S+' d="M30 7 q8-4 12 2 q-7 5-12-2"/><circle '+S+' cx="16" cy="33" r="8.5"/><circle '+S+' cx="33" cy="34" r="8"/><circle '+W+' cx="13" cy="30" r="2.2"/><circle '+W+' cx="30.5" cy="31" r="2"/>',
+  coffee:'<path '+S+' d="M10 17 h24 l-2.4 21 a3 3 0 0 1-3 2.6 H15.4 a3 3 0 0 1-3-2.6Z"/><path '+S+' d="M8.5 17 q13.5-6 27 0"/><path '+S+' d="M18 29 q3 3 6 0 q3-3 6 0"/>',
+  donut:'<circle '+S+' cx="24" cy="24" r="16"/><circle '+S+' cx="24" cy="24" r="6"/><path '+S+' d="M10 19 q4 4 8 0 q4-4 8 0 q4 4 8 0 q3 3 5.5 1"/><circle '+F+' cx="15" cy="31" r="1.5"/><circle '+F+' cx="33" cy="32" r="1.5"/><circle '+F+' cx="24" cy="13.5" r="1.5"/>',
+  icecream:'<path '+S+' d="M14 22 h20 l-10 20Z"/><path '+S+' d="M14 22 a7 7 0 0 1 3-12.6 A8 8 0 0 1 24 6 a8 8 0 0 1 7 3.4 A7 7 0 0 1 34 22"/><circle '+F+' cx="20" cy="16" r="1.5"/><circle '+F+' cx="28" cy="14" r="1.5"/>',
+  lemon:'<path '+S+' d="M9 31 C9 18 20 9 34 10 c4 0 5 3 3 6 C33 29 22 39 13 38 c-3.4-.4-4-3.4-4-7Z"/><path '+S+' d="M15 32 q8-2 15-12"/><circle '+F+' cx="19" cy="26" r="1.5"/><circle '+F+' cx="25" cy="21" r="1.5"/>',
+  grape:'<path '+S+' d="M24 14 q1-6 7-8"/><path '+S+' d="M24 13 q-9-5-14 2 q7 6 14-2"/><circle '+S+' cx="17" cy="21" r="6"/><circle '+S+' cx="31" cy="21" r="6"/><circle '+S+' cx="24" cy="29" r="6"/><circle '+S+' cx="17" cy="34" r="5.4"/><circle '+S+' cx="31" cy="34" r="5.4"/><circle '+S+' cx="24" cy="41" r="5"/>',
+  moon:'<path '+S+' d="M33 6 A18 18 0 1 0 42 32 A14.5 14.5 0 0 1 33 6Z"/><path '+F+' d="M36 12 l1.4 3.4 L41 17 l-3.6 1.6 L36 22 l-1.4-3.4 L31 17 l3.6-1.6Z"/>',
+  cloud:'<path '+S+' d="M14 38 a8 8 0 0 1-1-15.9 A11 11 0 0 1 34 18 a8.5 8.5 0 0 1 1 20Z"/><circle '+F+' cx="19" cy="30" r="1.8"/><circle '+F+' cx="29" cy="30" r="1.8"/><path '+S+' d="M21.5 34 q2.5 2 5 0"/>',
+  sun:'<circle '+S+' cx="24" cy="24" r="9.5"/><path '+S+' d="M24 5 v5 M24 38 v5 M5 24 h5 M38 24 h5 M10.5 10.5 l3.5 3.5 M34 34 l3.5 3.5 M37.5 10.5 L34 14 M14 34 l-3.5 3.5"/><circle '+F+' cx="20.5" cy="23" r="1.7"/><circle '+F+' cx="27.5" cy="23" r="1.7"/><path '+S+' d="M20.5 27.5 q3.5 2.6 7 0"/>',
+  bow:'<path '+S+' d="M22 24 L8 13 a3 3 0 0 0-4.6 2.6 V32.4 A3 3 0 0 0 8 35Z"/><path '+S+' d="M26 24 L40 13 a3 3 0 0 1 4.6 2.6 V32.4 A3 3 0 0 1 40 35Z"/><circle '+S+' cx="24" cy="24" r="4.6"/>',
+  bolt:'<path '+S+' d="M27 4 L10 27 h10 L18 44 L38 19 H27Z"/>',
+  smile:'<circle '+S+' cx="24" cy="24" r="17"/><circle '+F+' cx="17.5" cy="21" r="2.2"/><circle '+F+' cx="30.5" cy="21" r="2.2"/><path '+S+' d="M15.5 28 q8.5 7 17 0"/>',
+  fish:'<path '+S+' d="M5 24 q11-12 24-11 q8 .6 13 11 q-5 10.4-13 11 q-13 1-24-11Z"/><path '+S+' d="M5 24 L3 14 M5 24 L3 34"/><circle '+F+' cx="34" cy="21" r="2"/><path '+S+' d="M27 15 q4 9 0 18"/>',
+  butterfly:'<ellipse '+S+' cx="14" cy="16" rx="8" ry="6.4" transform="rotate(-24 14 16)"/><ellipse '+S+' cx="34" cy="16" rx="8" ry="6.4" transform="rotate(24 34 16)"/><ellipse '+S+' cx="15" cy="33" rx="7" ry="5.6" transform="rotate(20 15 33)"/><ellipse '+S+' cx="33" cy="33" rx="7" ry="5.6" transform="rotate(-20 33 33)"/><path '+S+' d="M24 14 v22 M24 14 q-5-7-10-8 M24 14 q5-7 10-8"/>',
+  mushroom:'<path '+S+' d="M6 24 a18 14 0 0 1 36 0Z"/><path '+S+' d="M17 24 l2.4 14 a3 3 0 0 0 3 2.4 h3.2 a3 3 0 0 0 3-2.4 L31 24"/><circle '+W+' cx="17" cy="16" r="3"/><circle '+W+' cx="30" cy="13" r="2.4"/><circle '+W+' cx="25" cy="20" r="2"/>',
+  apple:'<path '+S+' d="M24 16 q-2-6 3-9 M24 16 q8-6 14 1 q5 7 0 16 q-4.4 8-9 8 q-2.6 0-5-1.4 q-2.4 1.4-5 1.4 q-4.6 0-9-8 q-5-9 0-16 q6-7 14-1Z"/><path '+S+' d="M27 8 q7-4 11 1 q-6 5-11-1"/>',
+  crown:'<path '+S+' d="M7 36 L5 15 l12 9 L24 8 l7 16 12-9-2 21Z"/><path '+S+' d="M9 42 h30"/><circle '+F+' cx="24" cy="30" r="2.4"/>',
+  gem:'<path '+S+' d="M14 8 h20 l8 11 L24 42 L6 19Z"/><path '+S+' d="M6 19 h36 M14 8 l6 11 4-11 4 11 6-11 M20 19 l4 23 4-23"/>',
+  snow:'<path '+S+' d="M24 5 v38 M7.5 14.5 L40.5 33.5 M40.5 14.5 L7.5 33.5 M24 5 l-5 6 M24 5 l5 6 M24 43 l-5-6 M24 43 l5-6"/>',
+  peach:'<path '+S+' d="M24 15 q-9-7-15 2 q-5.6 8.4 1 17 q5.4 7 14 7 q8.6 0 14-7 q6.6-8.6 1-17 q-6-9-15-2Z"/><path '+S+' d="M24 15 q-4 12 0 26 M24 14 q1-6 7-8"/>'
+};
+function icon(name){ return '<svg class="icon" viewBox="0 0 48 48" aria-hidden="true">'+(ICONS[name]||ICONS.star)+'</svg>'; }
+var HEART_SHAPE = '<svg class="shape-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 92 C16 66 4 46 10 27 C15 10 38 8 50 27 C62 8 85 10 90 27 C96 46 84 66 50 92Z" fill="var(--k1)" opacity=".88"/><ellipse cx="30" cy="26" rx="17" ry="10" fill="rgba(255,255,255,.55)" transform="rotate(-18 30 26)"/></svg>';
+var STAR_SHAPE = '<svg class="shape-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 3 L62 35 L96 37 L69 58 L78 92 L50 72 L22 92 L31 58 L4 37 L38 35Z" fill="var(--k1)" opacity=".88"/><ellipse cx="38" cy="28" rx="15" ry="9" fill="rgba(255,255,255,.5)" transform="rotate(-16 38 28)"/></svg>';
+
+/* ================= switches (sound + feel) ================= */
+var SWITCHES = [
+  { id:'blue',  name:'青轴', tag:'清脆咔哒', dot:'#3fa9f5', desc:'青轴 · 清脆咔哒，按下和回弹都有脆响',
+    depth:7, rebound:150, ease:'cubic-bezier(.2,1.4,.4,1)', squash:[1.02,.95], vibe:12 },
+  { id:'red',   name:'红轴', tag:'顺滑闷响', dot:'#f5534f', desc:'红轴 · 顺滑到底，低沉闷响不吵人',
+    depth:6, rebound:190, ease:'cubic-bezier(.3,1.2,.5,1)', squash:[1.02,.96], vibe:6 },
+  { id:'brown', name:'茶轴', tag:'轻段落',   dot:'#b07a4a', desc:'茶轴 · 轻微段落感，咔哒和闷响之间',
+    depth:6, rebound:175, ease:'cubic-bezier(.3,1.35,.45,1)', squash:[1.03,.95], vibe:8 },
+  { id:'cream', name:'奶油轴', tag:'软糯 thock', dot:'#f2c14e', desc:'奶油轴 · 软糯 thock，像按一块黄油',
+    depth:8, rebound:270, ease:'cubic-bezier(.34,1.45,.64,1)', squash:[1.05,.92], vibe:10 },
+  { id:'ice',   name:'冰轴', tag:'清亮透脆', dot:'#7fe3f0', desc:'冰轴 · 清亮透脆，像敲小冰块',
+    depth:5, rebound:135, ease:'cubic-bezier(.2,1.5,.4,1)', squash:[1.01,.96], vibe:5 },
+  { id:'jelly', name:'果冻轴', tag:'Q弹啵声', dot:'#ff8fb8', desc:'果冻轴 · Q 弹啵声，按下去还会晃',
+    depth:10, rebound:380, ease:'cubic-bezier(.34,2.1,.4,1)', squash:[1.09,.86], vibe:15 },
+  { id:'silent',name:'静音轴', tag:'几乎无声', dot:'#9aa3ad', desc:'静音轴 · 几乎无声，只有指尖的触感',
+    depth:7, rebound:230, ease:'cubic-bezier(.3,1.15,.5,1)', squash:[1.03,.94], vibe:4 }
+];
+function switchById(id){ for(var i=0;i<SWITCHES.length;i++) if(SWITCHES[i].id===id) return SWITCHES[i]; return SWITCHES[0]; }
+
+/* ================= layouts: shape variety ================= */
+/* s=方块 o=圆形 c2=胶囊 w2=宽键 h=爱心 t=星星 e2=L形回车 SPn=空格 */
+var LAYOUTS = {
+  classic:[ ['s','s','o','s','s'], ['s','o','s','s','h'], ['c2','s','t','s'], ['o','SP3','h'] ],
+  bubble: [ ['o','o','o','o','o'], ['o','c2','o','o'], ['s','o','h','o','s'], ['t','SP3','o'] ],
+  chunky: [ ['w2','s','w2'], ['s','w2','c2'], ['c2','h','w2'], ['SP4','o'] ],
+  stripes:[ ['c2','c2','s'], ['s','c2','c2'], ['c2','t','c2'], ['h','SP3','t'] ],
+  enter:  [ ['s','s','s','e2'], ['o','s','s','s','s'], ['s','h','s','t','s'], ['SP3','c2'] ]
+};
+
+/* ================= styles ================= */
+var STYLES = [
+ { name:'巧克力猫咪', sub:'KITTEN', space:'HAPPINESS', sideWord:'KITTEN', sideIcon:'cat', sw:'cream',
+   layout:'classic', sidePos:'right', strap:'#8a5a3b',
+   body:['#a06a42','#6f4526'], plate:['#7d5130','#5d3a20'], stem:'#7fd8c9', ink:'#fff4e6',
+   keys:[['#c98d5a','#a06a42'],['#a8e6d5','#6fc7b2'],['#e8b98a','#c98d5a'],['#f3e2c7','#deb98d'],['#8fd0e8','#5aa8c9']],
+   spaceKey:['#a8e6d5','#6fc7b2'], sideKey:['#7fd8c9','#45b39c'], page:['#f7e8d8','#dff3ec'], blob:'#e8b98a',
+   icons:['cat','paw','star','heart','cake','cat','flower','paw','smile','bow','cat','heart','star','paw'] },
+ { name:'粉透蓝轴', sub:'GOOD TIME', space:'GOOD TIME', sideWord:'SWEET', sideIcon:'heart', sw:'red',
+   layout:'bubble', sidePos:'right', strap:'#ff9ec4',
+   body:['#ffd3e6','#ff9ec4'], plate:['#ffb7d5','#ff8fb8'], stem:'#4f9df5', ink:'#a83a63',
+   keys:[['#ffffff','#ffd9ea'],['#ffe3f0','#ffb7d5'],['#d6ecff','#a8d4ff'],['#fff0f7','#ffc7de'],['#e6dcff','#c3b2ff']],
+   spaceKey:['#ffffff','#ffd9ea'], sideKey:['#8fc7ff','#4f9df5'], page:['#ffe9f2','#e3f2ff'], blob:'#ffb7d5',
+   icons:['heart','star','flower','bow','smile','cherry','heart','cloud','star','donut','flower','heart','bow','smile'] },
+ { name:'黄色小狗', sub:'PUPPY', space:'VERY LUCKY', sideWord:'PUPPY', sideIcon:'dog', sw:'blue',
+   layout:'stripes', sidePos:'left', strap:'#f2c14e',
+   body:['#ffe29a','#ffc94d'], plate:['#ffd97a','#f5b93e'], stem:'#9b7ff0', ink:'#7a5410',
+   keys:[['#fff6d9','#ffe29a'],['#e6dcff','#c3b2ff'],['#ffffff','#fff0c2'],['#ffd9ea','#ffb7d5'],['#d9f5e3','#a8e6c3']],
+   spaceKey:['#e6dcff','#b79bf5'], sideKey:['#9b7ff0','#7a5cd6'], page:['#fff6d9','#f0e9ff'], blob:'#ffe29a',
+   icons:['dog','paw','sun','star','bone','dog','smile','heart','paw','flower','dog','star','sun','paw'] },
+ { name:'绿色熊猫', sub:'PANDA', space:'HAPPINESS', sideWord:'PANDA', sideIcon:'panda', sw:'brown',
+   layout:'classic', sidePos:'right', strap:'#57b368',
+   body:['#b8e6c3','#7cc98f'], plate:['#9ad8ab','#63b578'], stem:'#3d8b57', ink:'#1f5133',
+   keys:[['#ffffff','#e4f7e9'],['#d9f5e3','#a8e6c3'],['#fff6d9','#ffe9a8'],['#e8f9ee','#bfeccb'],['#d6f2e8','#9adcc8']],
+   spaceKey:['#ffffff','#dff5e6'], sideKey:['#4a4a52','#2c2c33'], page:['#e6f7ec','#eefbe9'], blob:'#a8e6c3',
+   icons:['panda','mushroom','flower','leaf','smile','panda','star','heart','frog','flower','panda','mushroom','heart','star'] },
+ { name:'奶油咖啡', sub:'COPY COFFEE', space:'GOOD TIME', sideWord:'COFFEE', sideIcon:'coffee', sw:'cream',
+   layout:'enter', sidePos:'right', strap:'#c98d5a',
+   body:['#f7e3c2','#e8c48f'], plate:['#eed3a8','#dcb47e'], stem:'#a06a42', ink:'#6f4526',
+   keys:[['#fffaf0','#f7e3c2'],['#e8c48f','#c98d5a'],['#ffffff','#f3e2c7'],['#d9b98a','#b98a5a'],['#f7e3c2','#e0b47e']],
+   spaceKey:['#fffaf0','#f3e2c7'], sideKey:['#a06a42','#7d5130'], page:['#fdf3e0','#f7e8d8'], blob:'#f0d3a0',
+   icons:['coffee','cake','donut','star','smile','coffee','heart','flower','cake','donut','coffee','star','heart','smile'] },
+ { name:'粉紫蛋糕', sub:'CAKE TIME', space:'HAPPINESS', sideWord:'CAKE', sideIcon:'cake', sw:'jelly',
+   layout:'bubble', sidePos:'left', strap:'#c3a6ff',
+   body:['#e6dcff','#c3a6ff'], plate:['#d9c9ff','#b79bf5'], stem:'#ff8fb8', ink:'#5b3a8a',
+   keys:[['#ffffff','#f0e9ff'],['#ffd9ea','#ffb7d5'],['#e6dcff','#c3b2ff'],['#fff0f7','#ffc7de'],['#d6ecff','#a8d4ff']],
+   spaceKey:['#ffd9ea','#ff9ec4'], sideKey:['#ff9ec4','#ff6f91'], page:['#f3edff','#ffe9f2'], blob:'#d9c9ff',
+   icons:['cake','strawberry','cherry','heart','star','donut','cake','bow','flower','icecream','cake','heart','cherry','star'] },
+ { name:'薄荷苏打', sub:'MINT SODA', space:'VERY LUCKY', sideWord:'MINT', sideIcon:'snow', sw:'ice',
+   layout:'stripes', sidePos:'top', strap:'#5fd4c4',
+   body:['#c9f5ec','#8fe3d4'], plate:['#a8ecdd','#6fd4c0'], stem:'#ffffff', ink:'#14705f',
+   keys:[['#ffffff','#e2fbf5'],['#d6f7ff','#a8e6f5'],['#e2fbf5','#a8ecdd'],['#ffffff','#d9f5e3'],['#e6dcff','#c9b8ff']],
+   spaceKey:['#ffffff','#e2fbf5'], sideKey:['#5fd4c4','#2fb39c'], page:['#e2fbf5','#e3f2ff'], blob:'#a8ecdd',
+   icons:['snow','lemon','cloud','star','fish','snow','smile','heart','flower','gem','snow','cloud','star','fish'] },
+ { name:'葡萄汽水', sub:'GRAPE POP', space:'GOOD TIME', sideWord:'GRAPE', sideIcon:'grape', sw:'jelly',
+   layout:'chunky', sidePos:'right', strap:'#9b7ff0',
+   body:['#c9b8ff','#9b7ff0'], plate:['#b79bf5','#8a68e0'], stem:'#ff8fb8', ink:'#3d2a6e',
+   keys:[['#f0e9ff','#d9c9ff'],['#ffd9ea','#ffb7d5'],['#e6dcff','#c3b2ff'],['#ffffff','#e9e2ff'],['#d6ecff','#a8d4ff']],
+   spaceKey:['#ffffff','#e9e2ff'], sideKey:['#ff8fb8','#ff5f8f'], page:['#efe9ff','#ffe9f2'], blob:'#c9b8ff',
+   icons:['grape','star','moon','heart','smile','grape','flower','gem','cloud','grape','star','heart','moon','smile'] },
+ { name:'午夜黑透', sub:'MIDNIGHT', space:'VERY LUCKY', sideWord:'NIGHT', sideIcon:'moon', sw:'silent',
+   layout:'enter', sidePos:'left', strap:'#3a3a46',
+   body:['#4a4a58','#2c2c38'], plate:['#3a3a48','#22222c'], stem:'#7fe3f0', ink:'#e8f6ff',
+   keys:[['#5a5a6e','#3d3d4d'],['#4d5a7a','#333f5c'],['#6e5a7a','#4d3d5c'],['#3d5c5c','#2c4444'],['#5c4d6e','#40334d']],
+   spaceKey:['#4d5a7a','#333f5c'], sideKey:['#7fe3f0','#3fb8cc'], page:['#2c2c38','#1c2733'], blob:'#4d5a7a',
+   icons:['moon','star','snow','gem','cloud','moon','star','heart','bolt','gem','moon','star','snow','cloud'] },
+ { name:'草莓牛奶', sub:'STRAWBERRY', space:'HAPPINESS', sideWord:'BERRY', sideIcon:'strawberry', sw:'brown',
+   layout:'chunky', sidePos:'right', strap:'#ff6f91',
+   body:['#ffe3ec','#ffb7c9'], plate:['#ffd0de','#ff9eb5'], stem:'#e83a5c', ink:'#8a1f3d',
+   keys:[['#ffffff','#ffeef3'],['#ffd9e4','#ffb7c9'],['#fff6d9','#ffe9a8'],['#ffeef3','#ffc7d6'],['#d9f5e3','#a8e6c3']],
+   spaceKey:['#ffffff','#ffeef3'], sideKey:['#ff5f7a','#e83a5c'], page:['#ffeef3','#fff6e9'], blob:'#ffc7d6',
+   icons:['strawberry','pig','heart','flower','smile','strawberry','cherry','bow','star','peach','strawberry','heart','flower','pig'] }
+];
+ICONS.bone = '<path '+S+' d="M14 14 a5 5 0 1 1 6-6 l14 14 a5 5 0 1 1 6 6 a5 5 0 1 1-6 6 L20 20 a5 5 0 1 1-6-6Z"/>';
+ICONS.leaf = '<path '+S+' d="M40 8 C24 9 11 20 9 38 c18-2 29-15 31-30Z"/><path '+S+' d="M12 36 q10-14 24-24"/>';
+
+/* ================= audio: synthesized switch sounds ================= */
+var AC = null, master = null, noiseBuf = null, soundOn = true, vibeOn = true;
+function ensureAudio(){
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  var Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  AC = new Ctx();
+  var comp = AC.createDynamicsCompressor();
+  comp.threshold.value = -18; comp.ratio.value = 6;
+  master = AC.createGain(); master.gain.value = 0.9;
+  master.connect(comp); comp.connect(AC.destination);
+  var len = AC.sampleRate * 0.5;
+  noiseBuf = AC.createBuffer(1, len, AC.sampleRate);
+  var d = noiseBuf.getChannelData(0), last = 0;
+  for (var i = 0; i < len; i++){ var w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = w * 0.72 + last * 1.4; }
+}
+function burst(type, freq, q, gain, dur, delay, pitch){
+  var t = AC.currentTime + (delay || 0);
+  var src = AC.createBufferSource(); src.buffer = noiseBuf;
+  src.playbackRate.value = pitch;
+  var f = AC.createBiquadFilter(); f.type = type; f.frequency.value = freq * pitch; f.Q.value = q || 0.8;
+  var g = AC.createGain();
+  g.gain.setValueAtTime(gain, t);
+  g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+  src.connect(f); f.connect(g); g.connect(master);
+  src.start(t, Math.random() * 0.3); src.stop(t + dur + 0.02);
+}
+function tone(type, f0, f1, gain, dur, delay, pitch){
+  var t = AC.currentTime + (delay || 0);
+  var o = AC.createOscillator(); o.type = type;
+  o.frequency.setValueAtTime(f0 * pitch, t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(30, f1 * pitch), t + dur * 0.85);
+  var g = AC.createGain();
+  g.gain.setValueAtTime(0.0008, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+  o.connect(g); g.connect(master);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function playSwitch(id, phase, pitch, big){
+  if (!soundOn || !AC) return;
+  var v = big ? 1.25 : 1;
+  if (phase === 'down'){
+    if (id === 'blue'){ burst('highpass',1700,0.7,0.55*v,0.035,0,pitch); burst('bandpass',4300,7,0.42*v,0.055,0.011,pitch); burst('lowpass',950,0.8,0.30*v,0.045,0.02,pitch); }
+    else if (id === 'red'){ burst('lowpass',720,0.8,0.55*v,0.065,0,pitch); tone('sine',155,72,0.34*v,0.095,0,pitch); }
+    else if (id === 'brown'){ burst('bandpass',1350,1.6,0.42*v,0.04,0,pitch); burst('lowpass',820,0.8,0.34*v,0.05,0.014,pitch); tone('sine',180,95,0.16*v,0.06,0,pitch); }
+    else if (id === 'cream'){ tone('sine',245,92,0.62*v,0.15,0,pitch); burst('lowpass',460,0.8,0.42*v,0.085,0,pitch); burst('bandpass',390,5,0.30*v,0.13,0.004,pitch); }
+    else if (id === 'ice'){ burst('highpass',2900,0.7,0.38*v,0.04,0,pitch); burst('bandpass',6600,9,0.32*v,0.075,0.006,pitch); tone('sine',3300,2600,0.045*v,0.055,0,pitch); burst('lowpass',1100,0.8,0.16*v,0.04,0.012,pitch); }
+    else if (id === 'jelly'){ tone('sine',540,165,0.52*v,0.13,0,pitch); burst('lowpass',900,0.8,0.16*v,0.05,0,pitch); tone('sine',300,140,0.2*v,0.1,0.02,pitch); }
+    else { burst('lowpass',340,0.8,0.10*v,0.055,0,pitch); tone('sine',112,68,0.09*v,0.07,0,pitch); }
+  } else {
+    if (id === 'blue'){ burst('bandpass',3900,7,0.20*v,0.035,0,pitch); burst('highpass',2000,0.7,0.16*v,0.025,0,pitch); }
+    else if (id === 'red'){ burst('lowpass',600,0.8,0.15*v,0.04,0,pitch); }
+    else if (id === 'brown'){ burst('bandpass',1600,2,0.17*v,0.03,0,pitch); }
+    else if (id === 'cream'){ burst('lowpass',520,0.8,0.16*v,0.05,0,pitch); tone('sine',200,120,0.10*v,0.06,0,pitch); }
+    else if (id === 'ice'){ burst('bandpass',6000,9,0.15*v,0.045,0,pitch); }
+    else if (id === 'jelly'){ tone('sine',280,560,0.20*v,0.09,0,pitch); }
+    else { burst('lowpass',300,0.8,0.05*v,0.04,0,pitch); }
+  }
+}
+
+/* ================= state & DOM ================= */
+var $ = function(id){ return document.getElementById(id); };
+var board = $('board'), mainGrid = $('mainGrid'), keysWrap = $('keysWrap'), sideKey = $('sideKey');
+var curStyle = 0, curSwitch = 'cream';
+var total = 0, combo = 0, lastPressAt = 0, comboTimer = null;
+var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function shade(hex, amt){ /* darken/lighten for key edge */
+  var n = parseInt(hex.slice(1), 16);
+  var r = Math.max(0, Math.min(255, (n >> 16) + amt));
+  var g = Math.max(0, Math.min(255, ((n >> 8) & 255) + amt));
+  var b = Math.max(0, Math.min(255, (n & 255) + amt));
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+function setKeyVars(el, pair, stem, ink){
+  el.style.setProperty('--k1', pair[0]);
+  el.style.setProperty('--k2', pair[1]);
+  el.style.setProperty('--key-edge', shade(pair[1], -42));
+  el.style.setProperty('--stem', stem);
+  el.style.setProperty('--key-ink', ink);
+}
+
+var LEVELS = [[0,'有点紧绷'],[40,'慢慢放松'],[120,'手感上头'],[260,'飘飘然'],[480,'完全放空'],[800,'解压大师']];
+function updateStats(){
+  $('count').textContent = total;
+  $('combo').textContent = combo;
+  $('comboBox').className = 'combo' + (combo >= 10 ? ' hot' : '');
+  var lvl = 0;
+  for (var i = 0; i < LEVELS.length; i++) if (total >= LEVELS[i][0]) lvl = i;
+  $('levelName').textContent = LEVELS[lvl][1];
+  var next = LEVELS[lvl + 1];
+  var pct = next ? Math.min(100, (total - LEVELS[lvl][0]) / (next[0] - LEVELS[lvl][0]) * 100) : 100;
+  $('barFill').style.width = pct + '%';
+}
+var toastTimer = null;
+function toast(text){
+  var t = $('toast'); t.textContent = text;
+  t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+}
+function particles(keyEl){
+  if (reduced) return;
+  var stage = $('stage'), sr = stage.getBoundingClientRect(), kr = keyEl.getBoundingClientRect();
+  var cx = kr.left - sr.left + kr.width / 2, cy = kr.top - sr.top + 8;
+  var colors = ['#ff9ec4','#ffc94d','#7ed6a5','#6fc3ff','#c3a6ff'];
+  for (var i = 0; i < 4; i++){
+    var p = document.createElement('span'); p.className = 'particle';
+    var size = 5 + Math.random() * 6;
+    p.style.cssText = 'left:' + cx + 'px;top:' + cy + 'px;width:' + size + 'px;height:' + size + 'px;background:' + colors[(Math.random() * colors.length) | 0];
+    stage.appendChild(p);
+    var dx = (Math.random() - 0.5) * 90, dy = -(34 + Math.random() * 52);
+    p.animate([
+      { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+      { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(.3)', opacity: 0 }
+    ], { duration: 520 + Math.random() * 260, easing: 'cubic-bezier(.2,.8,.4,1)' }).onfinish = (function(el){ return function(){ el.remove(); }; })(p);
+  }
+}
+
+/* ================= press handling ================= */
+function pressKey(el){
+  if (!el || el.classList.contains('pressed')) return;
+  ensureAudio();
+  el.classList.add('pressed');
+  var row = parseFloat(el.dataset.pitch || '1');
+  var pitch = row * (0.93 + Math.random() * 0.14);
+  el._pitch = pitch;
+  playSwitch(curSwitch, 'down', pitch, el.classList.contains('side-key') || el.classList.contains('space'));
+  var sw = switchById(curSwitch);
+  if (vibeOn && navigator.vibrate) { try { navigator.vibrate(sw.vibe); } catch (e) {} }
+  var now = performance.now();
+  combo = (now - lastPressAt < 950) ? combo + 1 : 1;
+  lastPressAt = now;
+  clearTimeout(comboTimer);
+  comboTimer = setTimeout(function(){ combo = 0; updateStats(); }, 1600);
+  total++;
+  updateStats();
+  particles(el);
+  if (combo === 20) toast('连击 20 · 手感拉满');
+  else if (combo === 50) toast('连击 50 · 停不下来');
+  else if (combo === 100) toast('连击 100 · 解压之神');
+  else if (total === 100) toast('按了 100 下啦');
+  else if (total === 300) toast('300 下 · 压力清零');
+}
+function releaseKey(el){
+  if (!el || !el.classList.contains('pressed')) return;
+  el.classList.remove('pressed');
+  playSwitch(curSwitch, 'up', el._pitch || 1, el.classList.contains('side-key'));
+}
+var activePointers = {};
+function keyFromPoint(x, y){
+  var el = document.elementFromPoint(x, y);
+  return el ? el.closest('.key') : null;
+}
+board.addEventListener('pointerdown', function(e){
+  e.preventDefault();
+  var k = keyFromPoint(e.clientX, e.clientY);
+  if (k){ activePointers[e.pointerId] = k; pressKey(k); }
+});
+board.addEventListener('pointermove', function(e){
+  if (!(e.pointerId in activePointers)) return;
+  var k = keyFromPoint(e.clientX, e.clientY);
+  var prev = activePointers[e.pointerId];
+  if (k !== prev){
+    if (prev && !Object.values(activePointers).some(function(v, i, a){ return v === prev && a.indexOf(v) !== i; })) releaseKey(prev);
+    activePointers[e.pointerId] = k;
+    if (k) pressKey(k);
+  }
+});
+function endPointer(e){
+  var k = activePointers[e.pointerId];
+  delete activePointers[e.pointerId];
+  if (k && Object.values(activePointers).indexOf(k) === -1) releaseKey(k);
+}
+board.addEventListener('pointerup', endPointer);
+board.addEventListener('pointercancel', endPointer);
+board.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+
+/* physical keyboard on desktop */
+var physMap = {};
+document.addEventListener('keydown', function(e){
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  var k = physMap[e.key.toLowerCase()];
+  if (k){ e.preventDefault(); pressKey(k); }
+});
+document.addEventListener('keyup', function(e){
+  var k = physMap[e.key.toLowerCase()];
+  if (k) releaseKey(k);
+});
+
+/* ================= build a style ================= */
+function applySwitch(id, silent){
+  curSwitch = id;
+  var sw = switchById(id);
+  var root = document.documentElement.style;
+  root.setProperty('--depth', sw.depth + 'px');
+  root.setProperty('--rebound', sw.rebound + 'ms');
+  root.setProperty('--ease', sw.ease);
+  root.setProperty('--squash-x', sw.squash[0]);
+  root.setProperty('--squash-y', sw.squash[1]);
+  $('switchDesc').textContent = sw.desc;
+  var chips = $('chips').children;
+  for (var i = 0; i < chips.length; i++)
+    chips[i].classList.toggle('sel', chips[i].dataset.id === id);
+  var st = STYLES[curStyle];
+  $('styleSub').textContent = st.sub + ' · ' + sw.name;
+  if (!silent){ ensureAudio(); playSwitch(id, 'down', 1, true); setTimeout(function(){ playSwitch(id, 'up', 1, true); }, 130); }
+}
+
+function buildStyle(idx, animate){
+  curStyle = idx;
+  var st = STYLES[idx];
+  var root = document.documentElement.style;
+  var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  root.setProperty('--page-a', dark ? shade(st.page[0], -150) : st.page[0]);
+  root.setProperty('--page-b', dark ? shade(st.page[1], -150) : st.page[1]);
+  root.setProperty('--blob', dark ? shade(st.blob, -110) : st.blob);
+  board.style.setProperty('--body-a', st.body[0]);
+  board.style.setProperty('--body-b', st.body[1]);
+  board.style.setProperty('--plate-a', st.plate[0]);
+  board.style.setProperty('--plate-b', st.plate[1]);
+  $('strap').style.setProperty('--strap', st.strap);
+  $('styleName').textContent = st.name;
+
+  keysWrap.className = 'keys-wrap side-' + st.sidePos;
+  mainGrid.innerHTML = '';
+  physMap = {};
+  var physKeys = 'qwertyuiopasdfghjklzxcvbnm1234567890';
+  var iconIdx = 0, keyIdx = 0;
+  var rows = LAYOUTS[st.layout];
+  rows.forEach(function(row, r){
+    row.forEach(function(code){
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      var isSpace = code.indexOf('SP') === 0;
+      var span = isSpace ? +code.slice(2) : (code === 'c2' || code === 'w2' || code === 'e2') ? 2 : 1;
+      var shape = isSpace ? 'space' : code === 'o' ? 'round' : code === 'c2' ? 'capsule'
+        : code === 'h' ? 'heart' : code === 't' ? 'star' : code === 'e2' ? 'enter' : 'sq';
+      btn.className = 'key ' + shape + (span > 1 ? ' span' + span : '');
+      btn.dataset.pitch = (1.06 - r * 0.045).toFixed(3);
+      var pair = isSpace ? st.spaceKey : st.keys[(keyIdx + r) % st.keys.length];
+      setKeyVars(btn, pair, st.stem, st.ink);
+      var inner = '<span class="stem" aria-hidden="true"></span><span class="cap">';
+      if (shape === 'heart') inner += HEART_SHAPE;
+      if (shape === 'star') inner += STAR_SHAPE;
+      if (isSpace){
+        inner += icon(st.icons[0]) + '<span class="word">' + st.space + '</span>' + icon('heart');
+        btn.setAttribute('aria-label', '空格键 ' + st.space);
+      } else {
+        var ic = st.icons[iconIdx % st.icons.length]; iconIdx++;
+        inner += icon(ic);
+        if (span === 2 && shape !== 'enter') inner += icon(st.icons[iconIdx % st.icons.length]), iconIdx++;
+        btn.setAttribute('aria-label', '键帽');
+      }
+      inner += '</span>';
+      btn.innerHTML = inner;
+      if (animate && !reduced){ btn.classList.add('pop'); btn.style.animationDelay = (keyIdx * 26) + 'ms'; }
+      mainGrid.appendChild(btn);
+      if (physKeys[keyIdx]) physMap[physKeys[keyIdx]] = btn;
+      keyIdx++;
+    });
+  });
+
+  sideKey.className = 'key side-key';
+  sideKey.dataset.pitch = '0.9';
+  setKeyVars(sideKey, st.sideKey, st.stem, '#ffffff');
+  sideKey.innerHTML = '<span class="stem" aria-hidden="true"></span><span class="cap">'
+    + icon(st.sideIcon) + '<span class="side-word">' + st.sideWord + '</span>' + icon('paw') + '</span>';
+  sideKey.setAttribute('aria-label', '侧边大键 ' + st.sideWord);
+  if (animate && !reduced){ sideKey.classList.add('pop'); sideKey.style.animationDelay = '60ms'; }
+  physMap[' '] = sideKey;
+
+  var thumbs = $('shelf').children;
+  for (var i = 0; i < thumbs.length; i++) thumbs[i].classList.toggle('sel', i === idx);
+  if (animate && thumbs[idx]) thumbs[idx].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+
+  applySwitch(st.sw, true);
+  if (animate){
+    board.classList.remove('flip'); void board.offsetWidth; board.classList.add('flip');
+    toast(st.name + ' · ' + switchById(st.sw).name);
+  }
+}
+
+/* ================= shelf & chips ================= */
+(function buildShelf(){
+  var shelf = $('shelf');
+  STYLES.forEach(function(st, i){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'thumb';
+    b.setAttribute('aria-label', '款式 ' + st.name);
+    var dots = '';
+    for (var j = 0; j < 9; j++) dots += '<i style="background:' + st.keys[j % st.keys.length][0] + '"></i>';
+    b.innerHTML = '<span class="mini" style="background:linear-gradient(155deg,' + st.body[0] + ',' + st.body[1] + ')">'
+      + dots + '</span><em>' + st.name + '</em>';
+    b.addEventListener('click', function(){ if (i !== curStyle) buildStyle(i, true); });
+    shelf.appendChild(b);
+  });
+})();
+(function buildChips(){
+  var box = $('chips');
+  SWITCHES.forEach(function(sw){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.dataset.id = sw.id;
+    b.innerHTML = '<i style="--dot:' + sw.dot + '"></i>' + sw.name + '<small>' + sw.tag + '</small>';
+    b.addEventListener('click', function(){ applySwitch(sw.id, false); });
+    box.appendChild(b);
+  });
+})();
+$('shuffleBtn').addEventListener('click', function(){
+  var n = curStyle;
+  while (n === curStyle) n = (Math.random() * STYLES.length) | 0;
+  buildStyle(n, true);
+});
+
+/* ================= toggles ================= */
+var ICON_SOUND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor" stroke="none"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+var ICON_VIBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="8" y="3" width="8" height="18" rx="2.4"/><path d="M3.5 8v8M20.5 8v8M6 5.5v13M18 5.5v13" opacity=".65"/></svg>';
+$('soundBtn').innerHTML = ICON_SOUND;
+$('vibeBtn').innerHTML = ICON_VIBE;
+$('soundBtn').addEventListener('click', function(){
+  soundOn = !soundOn;
+  this.classList.toggle('off', !soundOn);
+  this.setAttribute('aria-pressed', soundOn);
+  if (soundOn){ ensureAudio(); playSwitch(curSwitch, 'down', 1, true); }
+});
+$('vibeBtn').addEventListener('click', function(){
+  vibeOn = !vibeOn;
+  this.classList.toggle('off', !vibeOn);
+  this.setAttribute('aria-pressed', vibeOn);
+  if (vibeOn && navigator.vibrate) { try { navigator.vibrate(18); } catch (e) {} }
+});
+
+/* ================= init ================= */
+buildStyle(0, false);
+updateStats();
+</script>
+</body>
+</html>
