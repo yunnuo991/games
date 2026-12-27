@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>河头老街 · 唐山夜游</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+--ink:#fff3d6;--dim:#d8b98a;--gold:#f5c04e;--red:#e2483d;--red2:#ff7a4d;--teal:#37c8b4;
+--panel:#2a1608;--panel2:#3a1f0c;--line:#7a4a1e;--ease:cubic-bezier(.175,.885,.32,1.275);
+--bottom: max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+}
+html,body{margin:0;padding:0;background:#12081f;color:var(--ink);
+font-family:"Songti SC","STSong","Noto Serif SC",serif;overscroll-behavior:none}
+body{padding-bottom:calc(12px + var(--bottom))}
+button{font-family:inherit;cursor:pointer;min-height:40px}
+button:active{transform:scale(.96)}
+/* ---------- HUD ---------- */
+.hud{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+padding:10px 12px;background:linear-gradient(180deg,#2b0f1e,#1c0a14);border-bottom:2px solid #8a5a1e;
+box-shadow:0 4px 18px rgba(0,0,0,.55)}
+.logo{font-size:21px;font-weight:900;letter-spacing:3px;color:#ffd98a;text-shadow:0 0 14px rgba(245,192,78,.65),0 2px 0 #7a2c10}
+.logo small{display:block;font-size:10px;letter-spacing:4px;color:var(--dim);font-weight:400}
+.pill{display:flex;align-items:center;gap:6px;background:#3d1c08;border:1.5px solid var(--line);
+border-radius:999px;padding:5px 12px;font-size:15px;font-weight:700;min-height:38px}
+.pill .ic{font-size:17px}
+.pill.silver{color:#ffe9a8;border-color:#c9962e;box-shadow:inset 0 0 12px rgba(245,192,78,.25)}
+.pill.pop{animation:pop .45s var(--ease)}
+@keyframes pop{40%{transform:scale(1.18) rotate(-2deg)}}
+.meter{width:52px;height:8px;border-radius:99px;background:#180c04;overflow:hidden;border:1px solid #6b4218}
+.meter i{display:block;height:100%;border-radius:99px;transition:width .6s var(--ease)}
+#satBar{background:linear-gradient(90deg,#ff9a3d,#ffd23d)}
+#moodBar{background:linear-gradient(90deg,#ff5d8f,#ffb3c9)}
+.title-badge{margin-left:auto;background:linear-gradient(135deg,#8a1f1f,#c93a2e);border:1.5px solid #f5c04e;
+color:#ffe9a8;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:900;letter-spacing:2px;min-height:38px;display:flex;align-items:center}
+.icon-btn{background:#3d1c08;border:1.5px solid var(--line);color:var(--ink);border-radius:999px;
+width:40px;height:40px;font-size:18px;padding:0}
+/* ---------- Scene ---------- */
+.scene-wrap{position:relative;background:#160a24}
+.street-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.street-scroll::-webkit-scrollbar{display:none}
+.panorama{position:relative;width:2680px;height:min(64vh,560px);min-height:430px}
+.panorama svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.hotspot{position:absolute;transform:translate(-50%,-100%);z-index:6;background:rgba(43,16,4,.88);
+border:1.5px solid var(--gold);color:#ffe9a8;border-radius:999px;padding:7px 13px;font-size:14px;font-weight:900;
+letter-spacing:1px;box-shadow:0 4px 14px rgba(0,0,0,.5),0 0 12px rgba(245,192,78,.35);white-space:nowrap;
+animation:bob 2.6s ease-in-out infinite}
+.hotspot small{display:block;font-size:10px;color:var(--dim);font-weight:400;letter-spacing:0}
+.hotspot.vip{background:linear-gradient(135deg,#6d0f2e,#b3123f);border-color:#ffd23d}
+@keyframes bob{50%{transform:translate(-50%,calc(-100% - 6px))}}
+.npc-fig{position:absolute;z-index:5;transform:translateX(-50%);background:none;border:none;padding:0;
+filter:drop-shadow(0 6px 6px rgba(0,0,0,.55));animation:sway 3.4s ease-in-out infinite}
+.npc-fig .tag{position:absolute;left:50%;top:-8px;transform:translate(-50%,-100%);white-space:nowrap;
+background:rgba(20,8,2,.85);border:1px solid #c9962e;color:#ffe9a8;font-size:11px;font-weight:700;
+border-radius:99px;padding:2px 8px}
+.npc-fig .bubble{position:absolute;left:50%;top:-34px;transform:translate(-50%,-100%) scale(0);white-space:nowrap;
+background:#fff8e6;color:#5a2c08;font-size:12px;font-weight:700;border-radius:12px;padding:5px 10px;
+transition:transform .35s var(--ease);z-index:7;pointer-events:none}
+.npc-fig .bubble::after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);
+border:6px solid transparent;border-top-color:#fff8e6;border-bottom:none}
+.npc-fig.talk .bubble{transform:translate(-50%,-100%) scale(1)}
+@keyframes sway{50%{transform:translateX(-50%) translateY(-4px) rotate(.6deg)}}
+.scroll-hint{position:absolute;right:10px;bottom:10px;z-index:8;background:rgba(20,8,2,.8);color:#ffd98a;
+border:1px solid #c9962e;border-radius:99px;padding:6px 12px;font-size:12px;pointer-events:none;
+animation:hintMove 1.8s ease-in-out infinite}
+@keyframes hintMove{50%{transform:translateX(-8px)}}
+.zone-label{position:absolute;z-index:4;transform:translateX(-50%);color:#ffe9a8;font-weight:900;letter-spacing:6px;
+font-size:17px;text-shadow:0 0 12px rgba(255,150,50,.9),0 2px 3px #000;pointer-events:none;white-space:nowrap}
+/* ---------- Nav ---------- */
+.nav{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 4px;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav button{flex:0 0 auto;background:var(--panel2);border:1.5px solid var(--line);color:var(--dim);
+border-radius:14px;padding:8px 14px;font-size:15px;font-weight:900;letter-spacing:1px;transition:all .25s var(--ease)}
+.nav button.on{background:linear-gradient(135deg,#c93a2e,#e8734a);color:#fff3d6;border-color:#ffd23d;
+transform:translateY(-3px) scale(1.05);box-shadow:0 6px 16px rgba(201,58,46,.5)}
+/* ---------- Panel ---------- */
+.panel{margin:10px 12px;background:linear-gradient(180deg,#331b09,#241105);border:2px solid var(--line);
+border-radius:20px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:panelIn .4s var(--ease)}
+@keyframes panelIn{from{opacity:0;transform:translateY(16px) scale(.98)}}
+.panel h2{margin:0 0 4px;font-size:22px;letter-spacing:3px;color:#ffd98a}
+.panel .sub{color:var(--dim);font-size:13.5px;line-height:1.6;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:#1e0f04;border:1.5px solid #6b4218;border-radius:16px;padding:12px;text-align:center;
+transition:transform .25s var(--ease)}
+.card:hover{transform:translateY(-3px)}
+.card .big{font-size:42px;line-height:1.15;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.card h3{margin:6px 0 2px;font-size:16px;color:#ffe9a8}
+.card p{margin:0 0 10px;font-size:12px;color:var(--dim);line-height:1.55;min-height:34px}
+.buy{background:linear-gradient(135deg,#e8a13a,#c93a2e);border:none;color:#fff8e6;font-weight:900;
+border-radius:99px;padding:9px 16px;font-size:14px;box-shadow:0 4px 12px rgba(201,58,46,.45);width:100%}
+.buy:disabled{filter:grayscale(.9);opacity:.5}
+.buy.ghost{background:#3d1c08;border:1.5px solid #c9962e;color:#ffe9a8;box-shadow:none}
+.msg{min-height:24px;text-align:center;font-size:15px;color:#ffd98a;font-weight:700;margin:10px 0 2px;line-height:1.6}
+.steam{position:relative}
+.steam::after{content:"♨";position:absolute;top:-16px;right:2px;color:#fff;opacity:.85;animation:steamUp 1.6s ease-in-out infinite}
+@keyframes steamUp{50%{transform:translateY(-7px) scale(1.25);opacity:.4}}
+/* NPC cards */
+.npc-row{display:flex;gap:12px;align-items:center;background:#1e0f04;border:1.5px solid #6b4218;
+border-radius:16px;padding:10px 12px;margin-bottom:10px}
+.npc-row .fig{flex:0 0 auto}
+.npc-row .info{flex:1;min-width:0}
+.npc-row h3{margin:0;font-size:17px;color:#ffe9a8}
+.npc-row p{margin:3px 0 6px;font-size:12.5px;color:var(--dim);line-height:1.5}
+.hearts{font-size:13px;letter-spacing:2px}
+.npc-row .buy{width:auto;flex:0 0 auto;padding:10px 16px}
+/* quiz / game stage */
+.stage{background:#160a02;border:1.5px dashed #8a5a1e;border-radius:16px;padding:16px;text-align:center;margin-top:6px}
+.stage .q{font-size:19px;line-height:1.8;color:#fff3d6;margin:4px 0 14px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{background:#3d1c08;border:1.5px solid #c9962e;color:#ffe9a8;border-radius:14px;
+padding:13px 8px;font-size:16px;font-weight:700;transition:all .2s var(--ease)}
+.opts button.right{background:#1d6b3a;border-color:#5ee08a;transform:scale(1.06)}
+.opts button.wrong{background:#7a1a1a;border-color:#ff6b5e;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.bar-wrap{height:26px;background:#0d0501;border:1.5px solid #8a5a1e;border-radius:99px;position:relative;overflow:hidden;margin:14px 0}
+.bar-zone{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,#37c8b4,#5ee08a);opacity:.85}
+.bar-zone.goldz{background:linear-gradient(90deg,#ffd23d,#ff9a3d)}
+.bar-needle{position:absolute;top:-2px;bottom:-2px;width:6px;background:#fff;border-radius:3px;box-shadow:0 0 10px #fff}
+.big-act{background:linear-gradient(135deg,#e2483d,#ff7a4d);border:2px solid #ffd23d;color:#fff;
+font-size:19px;font-weight:900;letter-spacing:3px;border-radius:99px;padding:14px 38px;
+box-shadow:0 8px 22px rgba(226,72,61,.55)}
+.ledger{font-size:14px;line-height:2}
+.ledger .row{display:flex;justify-content:space-between;border-bottom:1px dashed #6b4218;padding:2px 2px}
+.ledger .plus{color:#5ee08a;font-weight:900}.ledger .minus{color:#ff9a7a;font-weight:900}
+.countdown{font-size:15px;color:#ffd98a;font-weight:700}
+.grain-piles{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:8px 0}
+.grain-pile{background:none;border:none;font-size:56px;padding:4px;transition:transform .15s var(--ease)}
+.grain-pile:active{transform:scale(.82) rotate(-4deg)}
+/* toast + float */
+.toast{position:fixed;left:50%;top:118px;transform:translate(-50%,-20px) scale(.9);z-index:90;opacity:0;
+background:linear-gradient(135deg,#8a1f1f,#c93a2e);border:2px solid #ffd23d;color:#ffe9a8;font-weight:900;
+border-radius:14px;padding:9px 16px;font-size:14px;letter-spacing:1px;pointer-events:none;
+transition:all .4s var(--ease);box-shadow:0 12px 30px rgba(0,0,0,.6);text-align:center;max-width:86vw}
+.toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.float-num{position:fixed;z-index:95;font-weight:900;font-size:20px;pointer-events:none;
+text-shadow:0 2px 4px #000;animation:floatUp 1.4s ease-out forwards}
+@keyframes floatUp{to{transform:translateY(-72px) scale(1.25);opacity:0}}
+/* show overlay */
+.overlay{position:fixed;inset:0;z-index:80;background:#0a0414;display:none;flex-direction:column}
+.overlay.open{display:flex}
+.overlay .ov-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(20,6,16,.92);
+border-bottom:1.5px solid #8a5a1e;z-index:3}
+.overlay .ov-head h2{margin:0;font-size:19px;letter-spacing:3px;color:#ffd98a;flex:1}
+.overlay .ov-body{flex:1;position:relative;overflow:hidden}
+.overlay canvas{position:absolute;inset:0;width:100%;height:100%}
+.ov-caption{position:absolute;left:0;right:0;bottom:calc(18px + var(--bottom));text-align:center;z-index:3;
+font-size:17px;color:#ffe9a8;font-weight:700;text-shadow:0 2px 8px #000;padding:0 16px;line-height:1.7;pointer-events:none}
+.close-btn{background:linear-gradient(135deg,#c93a2e,#e8734a);border:1.5px solid #ffd23d;color:#fff;
+border-radius:99px;padding:9px 20px;font-weight:900;font-size:15px}
+.boat-scene{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#1b0b33 0%,#3a1450 42%,#123a4d 62%,#0a2436 100%)}
+.boat-strip{position:absolute;left:0;bottom:15%;height:46%;width:3200px;animation:cruise 26s linear infinite}
+@keyframes cruise{to{transform:translateX(-1600px)}}
+.boat-fig{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);animation:boatBob 3s ease-in-out infinite;z-index:2}
+@keyframes boatBob{50%{transform:translateX(-50%) translateY(-9px) rotate(-1.1deg)}}
+.flash{position:fixed;inset:0;background:#fff;z-index:99;opacity:0;pointer-events:none}
+.flash.go{animation:flashA .5s ease-out}
+@keyframes flashA{15%{opacity:.95}}
+@media (max-width:560px){.opts{grid-template-columns:1fr}.logo{font-size:18px}.pill{font-size:13px;padding:4px 9px}
+.meter{width:38px}.title-badge{font-size:11px;padding:5px 7px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+
+<header class="hud">
+  <div class="logo">河头老街<small>唐山 · 唐津运河 · 盛唐夜游</small></div>
+  <div class="pill silver" id="silverPill"><span class="ic">🪙</span><span id="silverNum">0</span> 两</div>
+  <div class="pill"><span class="ic">🍜</span><div class="meter"><i id="satBar"></i></div></div>
+  <div class="pill"><span class="ic">😊</span><div class="meter"><i id="moodBar"></i></div></div>
+  <button class="icon-btn" id="soundBtn" aria-label="音效开关">🔇</button>
+  <div class="title-badge" id="titleBadge">初来乍到</div>
+</header>
+
+<div class="scene-wrap">
+  <div class="street-scroll" id="streetScroll">
+    <div class="panorama" id="panorama"></div>
+  </div>
+  <div class="scroll-hint">👈 左右滑动逛老街 · 点招牌进店</div>
+</div>
+
+<nav class="nav" id="nav"></nav>
+<main id="panelHost"></main>
+
+<div class="toast" id="toast"></div>
+<div class="flash" id="flash"></div>
+
+<div class="overlay" id="overlay">
+  <div class="ov-head"><h2 id="ovTitle"></h2><button class="close-btn" id="ovClose">散场啦 ✕</button></div>
+  <div class="ov-body" id="ovBody"></div>
+</div>
+
+<script>
+"use strict";
+/* ================= 状态 ================= */
+var S={silver:60,sat:55,mood:60,spent:0,earned:0,aff:{},ledger:[],sound:false,koi:0,photo:0};
+try{var saved=JSON.parse(localStorage.getItem("hetou-save-v1")||"null");if(saved&&typeof saved.silver==="number")S=saved;}catch(e){}
+function save(){try{localStorage.setItem("hetou-save-v1",JSON.stringify(S));}catch(e){}}
+function $(id){return document.getElementById(id)}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function ri(a,b){return Math.floor(rnd(a,b+1))}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+var TITLES=[[0,"初来乍到"],[80,"运河游客"],[200,"老街常客"],[400,"河头贵客"],[700,"盛唐豪客"],[1100,"唐王座上宾"]];
+function curTitle(){var t=TITLES[0][1];for(var i=0;i<TITLES.length;i++)if(S.spent>=TITLES[i][0])t=TITLES[i][1];return t}
+function renderHUD(pop){
+  $("silverNum").textContent=S.silver;
+  $("satBar").style.width=Math.max(0,Math.min(100,S.sat))+"%";
+  $("moodBar").style.width=Math.max(0,Math.min(100,S.mood))+"%";
+  var old=$("titleBadge").textContent,nt=curTitle();
+  $("titleBadge").textContent="🏮 "+nt;
+  if(old&&old.indexOf(nt)<0&&S.spent>0)toast("🎉 称号晋升："+nt+"！老街上下都认得您啦");
+  if(pop){var p=$("silverPill");p.classList.remove("pop");void p.offsetWidth;p.classList.add("pop");}
+}
+var toastTimer=null;
+function toast(t){var el=$("toast");el.textContent=t;el.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("show")},2600);}
+function floatNum(txt,color){
+  var r=$("silverPill").getBoundingClientRect(),d=document.createElement("div");
+  d.className="float-num";d.textContent=txt;d.style.color=color||"#ffd23d";
+  d.style.left=(r.left+r.width/2-20)+"px";d.style.top=(r.bottom+4)+"px";
+  document.body.appendChild(d);setTimeout(function(){d.remove()},1450);
+}
+function earn(n,why){S.silver+=n;S.earned+=n;S.ledger.unshift({t:why,n:n});S.ledger=S.ledger.slice(0,40);
+  save();renderHUD(true);floatNum("+"+n+" 两","#5ee08a");sfx("coin");}
+function spend(n,why){
+  if(S.silver<n){toast("🪙 银两不够啦！去找 NPC 互动、晒谷、玩游戏赚银两吧");sfx("no");return false;}
+  S.silver-=n;S.spent+=n;S.ledger.unshift({t:why,n:-n});S.ledger=S.ledger.slice(0,40);
+  save();renderHUD(true);floatNum("-"+n+" 两","#ff9a7a");sfx("coin");return true;
+}
+function bump(sat,mood){S.sat=Math.max(0,Math.min(100,S.sat+sat));S.mood=Math.max(0,Math.min(100,S.mood+mood));save();renderHUD(false);}
+
+/* ================= 音效（Web Audio 合成） ================= */
+var AC=null,ambNodes=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(f,dur,type,vol,when,slide){
+  if(!S.sound)return;var c=ac();if(!c)return;
+  var o=c.createOscillator(),g=c.createGain(),t=c.currentTime+(when||0);
+  o.type=type||"sine";o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(vol||.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.02);
+}
+function noiseBurst(dur,vol,freq,when){
+  if(!S.sound)return;var c=ac();if(!c)return;
+  var len=c.sampleRate*dur,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  var src=c.createBufferSource();src.buffer=buf;
+  var f=c.createBiquadFilter();f.type="bandpass";f.frequency.value=freq||1200;f.Q.value=.7;
+  var g=c.createGain();g.gain.value=vol||.15;
+  src.connect(f);f.connect(g);g.connect(c.destination);src.start(c.currentTime+(when||0));
+}
+function sfx(kind){
+  if(!S.sound)return;
+  if(kind==="coin"){tone(1568,.12,"triangle",.14);tone(2093,.22,"triangle",.12,.07);}
+  else if(kind==="no"){tone(220,.25,"sawtooth",.06,0,160);}
+  else if(kind==="gong"){tone(196,1.4,"sine",.22);tone(294,1.1,"sine",.12);tone(392,.8,"sine",.07);noiseBurst(.3,.06,3000);}
+  else if(kind==="drum"){tone(90,.28,"sine",.3,0,55);noiseBurst(.08,.08,500);}
+  else if(kind==="win"){ [523,659,784,1046].forEach(function(f,i){tone(f,.3,"triangle",.14,i*.11)}); }
+  else if(kind==="splash"){noiseBurst(.5,.16,700);}
+  else if(kind==="crackle"){for(var i=0;i<14;i++)noiseBurst(.06,.1,rnd(1800,4200),rnd(0,.7));}
+  else if(kind==="pop"){tone(rnd(500,800),.1,"sine",.12,0,1200);}
+  else if(kind==="eat"){noiseBurst(.12,.1,900);tone(340,.12,"sine",.07,.1,240);}
+  else if(kind==="shutter"){noiseBurst(.05,.2,3500);noiseBurst(.05,.15,2500,.09);}
+}
+function setAmbient(on){
+  var c=ac();if(!c)return;
+  if(on&&!ambNodes){
+    var len=c.sampleRate*2,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0),last=0;
+    for(var i=0;i<len;i++){var w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2;}
+    var src=c.createBufferSource();src.buffer=buf;src.loop=true;
+    var f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=520;
+    var g=c.createGain();g.gain.value=.05;
+    var lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.13;lg.gain.value=.02;
+    lfo.connect(lg);lg.connect(g.gain);
+    src.connect(f);f.connect(g);g.connect(c.destination);src.start();lfo.start();
+    ambNodes={src:src,lfo:lfo};
+  }else if(!on&&ambNodes){try{ambNodes.src.stop();ambNodes.lfo.stop();}catch(e){}ambNodes=null;}
+}
+$("soundBtn").addEventListener("click",function(){
+  S.sound=!S.sound;save();this.textContent=S.sound?"🔊":"🔇";
+  if(S.sound){ac();setAmbient(true);sfx("gong");toast("🎵 市集人声、流水、锣鼓都开啦");}
+  else setAmbient(false);
+});
+/* ================= 精致 SVG 人物（唐装） ================= */
+function personSVG(o){
+  o=o||{};var robe=o.robe||"#c93a2e",trim=o.trim||"#f5c04e",skin=o.skin||"#ffd9b3",
+  hair=o.hair||"#241408",female=!!o.female,h=o.h||96,w=h*.52;
+  var skirt=female?'<path d="M'+(w*.32)+' '+(h*.52)+' L'+(w*.68)+' '+(h*.52)+' L'+(w*.92)+' '+(h*.97)+' L'+(w*.08)+' '+(h*.97)+' Z" fill="'+(o.skirt||"#e8734a")+'"/><path d="M'+(w*.2)+' '+(h*.8)+' Q'+(w*.5)+' '+(h*.74)+' '+(w*.8)+' '+(h*.8)+'" stroke="'+trim+'" stroke-width="2.4" fill="none"/>'
+    :'<path d="M'+(w*.3)+' '+(h*.66)+' L'+(w*.46)+' '+(h*.66)+' L'+(w*.44)+' '+(h*.97)+' L'+(w*.3)+' '+(h*.97)+' Z M'+(w*.54)+' '+(h*.66)+' L'+(w*.7)+' '+(h*.66)+' L'+(w*.7)+' '+(h*.97)+' L'+(w*.56)+' '+(h*.97)+' Z" fill="'+(o.pants||"#3a2c4d")+'"/>'
+     +'<ellipse cx="'+(w*.36)+'" cy="'+(h*.985)+'" rx="'+(w*.11)+'" ry="'+(h*.025)+'" fill="#1c1006"/><ellipse cx="'+(w*.64)+'" cy="'+(h*.985)+'" rx="'+(w*.11)+'" ry="'+(h*.025)+'" fill="#1c1006"/>';
+  var bun=female
+    ?'<circle cx="'+(w*.5)+'" cy="'+(h*.045)+'" r="'+(w*.17)+'" fill="'+hair+'"/><circle cx="'+(w*.36)+'" cy="'+(h*.09)+'" r="'+(w*.12)+'" fill="'+hair+'"/><circle cx="'+(w*.64)+'" cy="'+(h*.09)+'" r="'+(w*.12)+'" fill="'+hair+'"/>'
+     +'<circle cx="'+(w*.5)+'" cy="'+(h*.03)+'" r="'+(w*.055)+'" fill="#e2483d"/><path d="M'+(w*.62)+' '+(h*.05)+' l'+(w*.2)+' '+(-h*.05)+'" stroke="'+trim+'" stroke-width="2.4" stroke-linecap="round"/><circle cx="'+(w*.84)+'" cy="0" r="'+(w*.045)+'" fill="'+trim+'"/>'
+    :'<path d="M'+(w*.34)+' '+(h*.13)+' Q'+(w*.5)+' '+(-h*.02)+' '+(w*.66)+' '+(h*.13)+' L'+(w*.66)+' '+(h*.17)+' L'+(w*.34)+' '+(h*.17)+' Z" fill="'+hair+'"/>'
+     +(o.hat?'<ellipse cx="'+(w*.5)+'" cy="'+(h*.1)+'" rx="'+(w*.42)+'" ry="'+(h*.045)+'" fill="#2c1c3e"/><rect x="'+(w*.36)+'" y="'+(h*.015)+'" width="'+(w*.28)+'" height="'+(h*.09)+'" rx="4" fill="#2c1c3e"/><rect x="'+(w*.36)+'" y="'+(h*.085)+'" width="'+(w*.28)+'" height="'+(h*.025)+'" fill="'+trim+'"/>'
+           :'<circle cx="'+(w*.5)+'" cy="'+(h*.045)+'" r="'+(w*.11)+'" fill="'+hair+'"/><rect x="'+(w*.44)+'" y="'+(h*.0)+'" width="'+(w*.12)+'" height="'+(h*.07)+'" rx="3" fill="#17100a"/>');
+  var item="";
+  if(o.item==="fan")item='<path d="M'+(w*.86)+' '+(h*.5)+' L'+(w*1.14)+' '+(h*.34)+' A'+(w*.34)+' '+(w*.34)+' 0 0 0 '+(w*.72)+' '+(h*.3)+' Z" fill="#fff3d6" stroke="'+trim+'" stroke-width="1.6"/><path d="M'+(w*.86)+' '+(h*.5)+' L'+(w*.94)+' '+(h*.33)+' M'+(w*.86)+' '+(h*.5)+' L'+(w*.8)+' '+(h*.32)+'" stroke="#c9962e" stroke-width="1.2"/>';
+  if(o.item==="cup")item='<path d="M'+(w*.8)+' '+(h*.46)+' h'+(w*.2)+' l'+(-w*.04)+' '+(h*.09)+' h'+(-w*.12)+' Z" fill="#e8f4ff" stroke="#7ab" stroke-width="1.2"/>';
+  if(o.item==="lantern")item='<line x1="'+(w*.88)+'" y1="'+(h*.44)+'" x2="'+(w*.95)+'" y2="'+(h*.52)+'" stroke="#8a5a1e" stroke-width="2"/><ellipse cx="'+(w*.95)+'" cy="'+(h*.63)+'" rx="'+(w*.17)+'" ry="'+(h*.11)+'" fill="#ff5a3d"/><ellipse cx="'+(w*.95)+'" cy="'+(h*.63)+'" rx="'+(w*.09)+'" ry="'+(h*.11)+'" fill="#ff8a5e"/><text x="'+(w*.95)+'" y="'+(h*.665)+'" font-size="'+(h*.09)+'" text-anchor="middle" fill="#ffe9a8" font-weight="bold">唐</text>';
+  if(o.item==="scroll")item='<rect x="'+(w*.72)+'" y="'+(h*.4)+'" width="'+(w*.3)+'" height="'+(h*.2)+'" rx="3" fill="#fff3d6" stroke="#c9962e"/><path d="M'+(w*.78)+' '+(h*.46)+' h'+(w*.18)+' M'+(w*.78)+' '+(h*.52)+' h'+(w*.18)+'" stroke="#8a5a1e" stroke-width="1.6"/>';
+  if(o.item==="abacus")item='<rect x="'+(w*.68)+'" y="'+(h*.44)+'" width="'+(w*.38)+'" height="'+(h*.16)+'" rx="3" fill="#6b4218"/><circle cx="'+(w*.78)+'" cy="'+(h*.5)+'" r="'+(w*.045)+'" fill="#ffd23d"/><circle cx="'+(w*.9)+'" cy="'+(h*.5)+'" r="'+(w*.045)+'" fill="#ffd23d"/><circle cx="'+(w*.84)+'" cy="'+(h*.56)+'" r="'+(w*.045)+'" fill="#fff3d6"/>';
+  if(o.item==="rake")item='<line x1="'+(w*.84)+'" y1="'+(h*.34)+'" x2="'+(w*1.02)+'" y2="'+(h*.92)+'" stroke="#8a5a1e" stroke-width="3.4" stroke-linecap="round"/><path d="M'+(w*.9)+' '+(h*.92)+' h'+(w*.26)+' M'+(w*.94)+' '+(h*.92)+' v'+(h*.05)+' M'+(w*1.03)+' '+(h*.92)+' v'+(h*.05)+' M'+(w*1.12)+' '+(h*.92)+' v'+(h*.05)+'" stroke="#c9962e" stroke-width="2.4"/>';
+  if(o.item==="pipa")item='<ellipse cx="'+(w*.82)+'" cy="'+(h*.56)+'" rx="'+(w*.2)+'" ry="'+(h*.17)+'" fill="#a85a2a" stroke="#6b3210" stroke-width="2"/><line x1="'+(w*.86)+'" y1="'+(h*.44)+'" x2="'+(w*1.02)+'" y2="'+(h*.2)+'" stroke="#6b3210" stroke-width="4" stroke-linecap="round"/><circle cx="'+(w*.82)+'" cy="'+(h*.54)+'" r="'+(w*.06)+'" fill="#3a1c08"/>';
+  return '<svg width="'+(w*1.2)+'" height="'+h+'" viewBox="0 0 '+(w*1.2)+' '+h+'" aria-hidden="true">'
+   +skirt
+   +'<path d="M'+(w*.3)+' '+(h*.3)+' Q'+(w*.5)+' '+(h*.24)+' '+(w*.7)+' '+(h*.3)+' L'+(w*.76)+' '+(h*.7)+' Q'+(w*.5)+' '+(h*.76)+' '+(w*.24)+' '+(h*.7)+' Z" fill="'+robe+'"/>'
+   +'<path d="M'+(w*.38)+' '+(h*.27)+' L'+(w*.5)+' '+(h*.42)+' L'+(w*.62)+' '+(h*.27)+' L'+(w*.56)+' '+(h*.25)+' L'+(w*.5)+' '+(h*.35)+' L'+(w*.44)+' '+(h*.25)+' Z" fill="'+trim+'"/>'
+   +'<circle cx="'+(w*.36)+'" cy="'+(h*.47)+'" r="'+(w*.045)+'" fill="'+trim+'" opacity=".8"/><circle cx="'+(w*.64)+'" cy="'+(h*.47)+'" r="'+(w*.045)+'" fill="'+trim+'" opacity=".8"/><circle cx="'+(w*.5)+'" cy="'+(h*.5)+'" r="'+(w*.05)+'" fill="'+trim+'" opacity=".9"/>'
+   +'<rect x="'+(w*.26)+'" y="'+(h*.55)+'" width="'+(w*.48)+'" height="'+(h*.055)+'" rx="3" fill="'+trim+'"/>'
+   +'<circle cx="'+(w*.5)+'" cy="'+(h*.578)+'" r="'+(w*.06)+'" fill="#fff3d6" stroke="'+trim+'"/>'
+   +'<path d="M'+(w*.3)+' '+(h*.33)+' Q'+(w*.08)+' '+(h*.44)+' '+(w*.14)+' '+(h*.62)+' L'+(w*.3)+' '+(h*.6)+' Q'+(w*.28)+' '+(h*.46)+' '+(w*.34)+' '+(h*.4)+' Z" fill="'+robe+'"/>'
+   +'<path d="M'+(w*.7)+' '+(h*.33)+' Q'+(w*.94)+' '+(h*.42)+' '+(w*.9)+' '+(h*.58)+' L'+(w*.72)+' '+(h*.6)+' Q'+(w*.72)+' '+(h*.46)+' '+(w*.66)+' '+(h*.4)+' Z" fill="'+robe+'"/>'
+   +'<circle cx="'+(w*.17)+'" cy="'+(h*.63)+'" r="'+(w*.075)+'" fill="'+skin+'"/><circle cx="'+(w*.87)+'" cy="'+(h*.59)+'" r="'+(w*.075)+'" fill="'+skin+'"/>'
+   +'<circle cx="'+(w*.5)+'" cy="'+(h*.17)+'" r="'+(w*.21)+'" fill="'+skin+'"/>'
+   +'<path d="M'+(w*.29)+' '+(h*.16)+' Q'+(w*.5)+' '+(h*.02)+' '+(w*.71)+' '+(h*.16)+' Q'+(w*.6)+' '+(h*.1)+' '+(w*.5)+' '+(h*.11)+' Q'+(w*.4)+' '+(h*.1)+' '+(w*.29)+' '+(h*.16)+' Z" fill="'+hair+'"/>'
+   +bun
+   +'<circle cx="'+(w*.43)+'" cy="'+(h*.175)+'" r="'+(w*.028)+'" fill="#241408"/><circle cx="'+(w*.57)+'" cy="'+(h*.175)+'" r="'+(w*.028)+'" fill="#241408"/>'
+   +'<path d="M'+(w*.4)+' '+(h*.145)+' q'+(w*.035)+' '+(-h*.018)+' '+(w*.07)+' 0 M'+(w*.53)+' '+(h*.145)+' q'+(w*.035)+' '+(-h*.018)+' '+(w*.07)+' 0" stroke="#4a2c14" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+   +'<path d="M'+(w*.455)+' '+(h*.225)+' q'+(w*.045)+' '+(h*.03)+' '+(w*.09)+' 0" stroke="#b34a3a" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+   +'<circle cx="'+(w*.36)+'" cy="'+(h*.21)+'" r="'+(w*.05)+'" fill="#ff9a8a" opacity=".65"/><circle cx="'+(w*.64)+'" cy="'+(h*.21)+'" r="'+(w*.05)+'" fill="#ff9a8a" opacity=".65"/>'
+   +(o.beard?'<path d="M'+(w*.4)+' '+(h*.23)+' Q'+(w*.5)+' '+(h*.42)+' '+(w*.6)+' '+(h*.23)+' Q'+(w*.5)+' '+(h*.29)+' '+(w*.4)+' '+(h*.23)+' Z" fill="#e8e0d0"/>':"")
+   +item+'</svg>';
+}
+/* ================= 老街全景（精细 SVG） ================= */
+function building(x,w,h,wall,roof,sign,floors){
+  var y=448-h,s="";
+  s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+wall+'"/>';
+  s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="url(#wallGlow)"/>';
+  for(var f=0;f<floors;f++){
+    var fy=y+18+f*(h-30)/floors,cols=Math.max(2,Math.floor(w/52));
+    for(var c=0;c<cols;c++){
+      var wx=x+16+c*(w-32)/cols,ww=(w-32)/cols-14;
+      var lit=Math.random()>.22;
+      s+='<rect x="'+wx+'" y="'+fy+'" width="'+ww+'" height="30" rx="3" fill="'+(lit?"#ffca6a":"#2c1c2e")+'" stroke="#5a3210" stroke-width="2.4"/>';
+      s+='<path d="M'+(wx+ww/2)+' '+fy+' v30 M'+wx+' '+(fy+15)+' h'+ww+'" stroke="#8a5a1e" stroke-width="1.6"/>';
+      if(lit)s+='<rect x="'+wx+'" y="'+fy+'" width="'+ww+'" height="30" fill="#fff0b8" opacity=".35"/>';
+    }
+    s+='<rect x="'+(x-4)+'" y="'+(fy+38)+'" width="'+(w+8)+'" height="6" fill="#4a2408"/>';
+  }
+  var dx=x+w/2-24;
+  s+='<rect x="'+dx+'" y="'+(448-64)+'" width="48" height="64" rx="20" fill="#571f0c" stroke="#c9962e" stroke-width="2.6"/>';
+  s+='<circle cx="'+(dx+34)+'" cy="'+(448-32)+'" r="4" fill="#ffd23d"/>';
+  /* 飞檐屋顶 */
+  s+='<path d="M'+(x-42)+' '+(y+14)+' Q'+(x+w*.16)+' '+(y-34)+' '+(x+w/2)+' '+(y-50)+' Q'+(x+w*.84)+' '+(y-34)+' '+(x+w+42)+' '+(y+14)+' L'+(x+w+16)+' '+(y+20)+' Q'+(x+w/2)+' '+(y-14)+' '+(x-16)+' '+(y+20)+' Z" fill="'+roof+'" stroke="rgba(245,192,78,.55)" stroke-width="2"/>';
+  s+='<path d="M'+(x-30)+' '+(y+22)+' Q'+(x+w/2)+' '+(y-6)+' '+(x+w+30)+' '+(y+22)+' L'+(x+w+14)+' '+(y+30)+' Q'+(x+w/2)+' '+(y+4)+' '+(x-14)+' '+(y+30)+' Z" fill="'+roof+'" opacity=".82"/>';
+  for(var dg=0;dg<Math.floor(w/30);dg++){var dgx=x+10+dg*30;
+    s+='<path d="M'+dgx+' '+(y+30)+' h18 l-4 12 h-10 Z" fill="#8a5a1e"/><rect x="'+(dgx+5)+'" y="'+(y+42)+'" width="8" height="7" fill="#6b4218"/>';}
+  if(floors>=3){var my=y+h*.46;
+    s+='<path d="M'+(x-24)+' '+(my+8)+' Q'+(x+w/2)+' '+(my-26)+' '+(x+w+24)+' '+(my+8)+' L'+(x+w+8)+' '+(my+14)+' Q'+(x+w/2)+' '+(my-8)+' '+(x-8)+' '+(my+14)+' Z" fill="'+roof+'" stroke="rgba(245,192,78,.4)"/>';}
+  for(var t=0;t<9;t++){var tx=x+8+t*(w-16)/8;
+    s+='<path d="M'+tx+' '+(y-6)+' Q'+(tx+(tx<x+w/2?-7:7))+' '+(y-24)+' '+(x+w/2+(tx-x-w/2)*.55)+' '+(y-34)+'" stroke="rgba(255,220,160,.28)" stroke-width="2" fill="none"/>';}
+  s+='<rect x="'+(x+w/2-42)+'" y="'+(y-44)+'" width="84" height="11" rx="5" fill="'+roof+'" stroke="rgba(255,220,160,.4)"/>';
+  s+='<circle cx="'+(x+w/2-46)+'" cy="'+(y-42)+'" r="7" fill="#c9962e"/><circle cx="'+(x+w/2+46)+'" cy="'+(y-42)+'" r="7" fill="#c9962e"/>';
+  /* 招牌幌子 */
+  if(sign){
+    s+='<rect x="'+(x+w-30)+'" y="'+(y+16)+'" width="34" height="'+(44+sign.length*30)+'" rx="5" fill="#7a1408" stroke="#f5c04e" stroke-width="2.4"/>';
+    for(var i=0;i<sign.length;i++)
+      s+='<text x="'+(x+w-13)+'" y="'+(y+52+i*30)+'" font-size="24" font-weight="bold" text-anchor="middle" fill="#ffe9a8">'+sign[i]+'</text>';
+  }
+  /* 门口灯笼 */
+  [x+18,x+w-18].forEach(function(lx){
+    s+='<line x1="'+lx+'" y1="'+(448-96)+'" x2="'+lx+'" y2="'+(448-82)+'" stroke="#8a5a1e" stroke-width="2"/>'
+      +'<ellipse cx="'+lx+'" cy="'+(448-64)+'" rx="15" ry="19" fill="#ff5a3d"/><ellipse cx="'+lx+'" cy="'+(448-64)+'" rx="8" ry="19" fill="#ff8a5e"/>'
+      +'<text x="'+lx+'" y="'+(448-57)+'" font-size="15" font-weight="bold" text-anchor="middle" fill="#ffe9a8">唐</text>'
+      +'<path d="M'+lx+' '+(448-45)+' v14" stroke="#f5c04e" stroke-width="2.4"/>';
+  });
+  return s;
+}
+function lanternString(x1,y1,x2,y2,n){
+  var s='<path d="M'+x1+' '+y1+' Q'+((x1+x2)/2)+' '+(Math.max(y1,y2)+56)+' '+x2+' '+y2+'" stroke="rgba(245,192,78,.55)" stroke-width="1.8" fill="none"/>';
+  var cols=["#ff5a3d","#ffb03d","#ff5d8f","#37c8b4","#ffd23d"];
+  for(var i=1;i<n;i++){
+    var t=i/n,px=(1-t)*(1-t)*x1+2*(1-t)*t*(x1+x2)/2+t*t*x2,
+        py=(1-t)*(1-t)*y1+2*(1-t)*t*(Math.max(y1,y2)+56)+t*t*y2,c=cols[i%cols.length];
+    s+='<g class="lant" style="animation-delay:'+(i*.23)+'s"><line x1="'+px+'" y1="'+py+'" x2="'+px+'" y2="'+(py+8)+'" stroke="#8a5a1e" stroke-width="1.6"/>'
+      +'<ellipse cx="'+px+'" cy="'+(py+20)+'" rx="11" ry="13" fill="'+c+'"/><ellipse cx="'+px+'" cy="'+(py+20)+'" rx="5.5" ry="13" fill="rgba(255,255,255,.35)"/>'
+      +'<circle cx="'+px+'" cy="'+(py+20)+'" r="17" fill="'+c+'" opacity=".18"/></g>';
+  }
+  return s;
+}
+function boatSVG(x,y,scale,cls,flower){
+  return '<g class="'+cls+'" transform="translate('+x+' '+y+') scale('+scale+')">'
+   +'<path d="M-110 26 Q0 52 118 24 L96 -2 L-88 -2 Z" fill="#5a2c10"/>'
+   +'<path d="M-110 26 Q0 52 118 24" stroke="#f5c04e" stroke-width="4" fill="none"/>'
+   +'<rect x="-72" y="-52" width="140" height="52" rx="6" fill="#7a3a14"/>'
+   +'<rect x="-62" y="-44" width="26" height="36" rx="3" fill="#ffca6a"/><rect x="-26" y="-44" width="26" height="36" rx="3" fill="#ffe0a0"/><rect x="10" y="-44" width="26" height="36" rx="3" fill="#ffca6a"/><rect x="44" y="-44" width="18" height="36" rx="3" fill="#ffe0a0"/>'
+   +'<path d="M-92 -52 Q0 -96 92 -52 Q70 -66 0 -68 Q-70 -66 -92 -52 Z" fill="#2e4a4a"/>'
+   +'<path d="M-92 -52 Q0 -96 92 -52" stroke="#f5c04e" stroke-width="3" fill="none"/>'
+   +(flower?'<circle cx="-58" cy="-66" r="11" fill="#ff5d8f"/><circle cx="-30" cy="-76" r="13" fill="#ff8fb3"/><circle cx="0" cy="-80" r="14" fill="#e2483d"/><circle cx="32" cy="-76" r="13" fill="#ffb3c9"/><circle cx="60" cy="-66" r="11" fill="#ff5d8f"/><circle cx="0" cy="-80" r="5" fill="#ffd23d"/>'
+           :'<ellipse cx="-80" cy="-30" rx="10" ry="13" fill="#ff5a3d"/><ellipse cx="82" cy="-30" rx="10" ry="13" fill="#ffb03d"/>')
+   +'<ellipse cx="0" cy="44" rx="105" ry="9" fill="#ffca6a" opacity=".22"/></g>';
+}
+function buildScene(){
+  var s="";
+  s+='<defs>'
+   +'<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14082e"/><stop offset=".55" stop-color="#3a1450"/><stop offset=".82" stop-color="#7a2c3e"/><stop offset="1" stop-color="#a84a2a"/></linearGradient>'
+   +'<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a4a5e"/><stop offset=".4" stop-color="#123a52"/><stop offset="1" stop-color="#081c30"/></linearGradient>'
+   +'<linearGradient id="wallGlow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffca6a" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>'
+   +'<radialGradient id="moonG"><stop offset="0" stop-color="#fff8dc"/><stop offset=".75" stop-color="#ffe9a8"/><stop offset="1" stop-color="#f5c04e"/></radialGradient>'
+   +'</defs>'
+   +'<style>.lant{transform-origin:center;animation:lantSway 3s ease-in-out infinite}'
+   +'@keyframes lantSway{50%{transform:rotate(2.4deg) translateY(2px)}}'
+   +'.boatA{animation:boatDrift 34s ease-in-out infinite alternate}'
+   +'.boatB{animation:boatDrift2 44s ease-in-out infinite alternate}'
+   +'@keyframes boatDrift{to{transform:translate(330px,6px)}}'
+   +'@keyframes boatDrift2{to{transform:translate(-380px,-4px)}}'
+   +'.wheel{transform-origin:2330px 190px;animation:spin 46s linear infinite}'
+   +'@keyframes spin{to{transform:rotate(360deg)}}'
+   +'.shimmer{animation:shim 2.6s ease-in-out infinite}'
+   +'@keyframes shim{50%{opacity:.25}}'
+   +'.tw{animation:tw 2.2s ease-in-out infinite}@keyframes tw{50%{opacity:.15}}'
+   +'</style>';
+  s+='<rect width="2680" height="560" fill="url(#sky)"/>';
+  for(var i=0;i<130;i++)s+='<circle class="tw" style="animation-delay:'+rnd(0,2)+'s" cx="'+rnd(0,2680)+'" cy="'+rnd(6,210)+'" r="'+rnd(.8,2.2)+'" fill="#fff3d6" opacity="'+rnd(.4,1)+'"/>';
+  /* 月亮（彩蛋：连点） */
+  s+='<g id="moonG2" style="cursor:pointer"><circle cx="1500" cy="76" r="64" fill="#ffe9a8" opacity=".16"/><circle cx="1500" cy="76" r="42" fill="url(#moonG)"/>'
+    +'<circle cx="1484" cy="64" r="8" fill="#f0d488" opacity=".7"/><circle cx="1516" cy="90" r="6" fill="#f0d488" opacity=".6"/><circle cx="1506" cy="58" r="4.5" fill="#f0d488" opacity=".6"/></g>';
+  /* 远山 + 宝塔 */
+  s+='<path d="M0 448 L240 300 L470 448 L760 330 L1020 448 L1330 315 L1620 448 L1960 335 L2280 448 L2520 350 L2680 448 Z" fill="#241038" opacity=".75"/>';
+  var px=1268;s+='<g opacity=".92">';
+  for(var lv=0;lv<5;lv++){var lw=118-lv*17,ly=448-lv*52;
+    s+='<rect x="'+(px-lw/2+12)+'" y="'+(ly-42)+'" width="'+(lw-24)+'" height="42" fill="#3a1c3e"/>'
+      +'<rect x="'+(px-11)+'" y="'+(ly-34)+'" width="22" height="26" rx="9" fill="#ffca6a"/>'
+      +'<path d="M'+(px-lw/2-16)+' '+(ly-40)+' Q'+px+' '+(ly-72)+' '+(px+lw/2+16)+' '+(ly-40)+' Q'+(px+lw/2)+' '+(ly-54)+' '+px+' '+(ly-52)+' Q'+(px-lw/2)+' '+(ly-54)+' '+(px-lw/2-16)+' '+(ly-40)+' Z" fill="#571f2e"/>';}
+  s+='<line x1="'+px+'" y1="178" x2="'+px+'" y2="128" stroke="#f5c04e" stroke-width="4"/><circle cx="'+px+'" cy="122" r="8" fill="#ffd23d"/></g>';
+  /* 摩天轮 */
+  s+='<g><path d="M2330 448 L2262 210 M2330 448 L2398 210" stroke="#5a3a6e" stroke-width="9"/>';
+  s+='<g class="wheel"><circle cx="2330" cy="190" r="128" fill="none" stroke="#c9962e" stroke-width="5"/><circle cx="2330" cy="190" r="96" fill="none" stroke="rgba(245,192,78,.5)" stroke-width="3"/>';
+  for(var k=0;k<12;k++){var a=k*Math.PI/6,cx=2330+128*Math.cos(a),cy=190+128*Math.sin(a);
+    s+='<line x1="2330" y1="190" x2="'+cx+'" y2="'+cy+'" stroke="rgba(245,192,78,.55)" stroke-width="2.4"/>'
+      +'<rect x="'+(cx-15)+'" y="'+(cy-4)+'" width="30" height="26" rx="8" fill="'+["#e2483d","#37c8b4","#ffb03d","#ff5d8f"][k%4]+'" stroke="#ffe9a8" stroke-width="1.6"/>'
+      +'<rect x="'+(cx-9)+'" y="'+(cy+1)+'" width="18" height="12" rx="3" fill="#fff3d6" opacity=".9"/>';}
+  s+='</g><circle cx="2330" cy="190" r="17" fill="#ffd23d"/><text x="2330" y="197" font-size="17" font-weight="bold" text-anchor="middle" fill="#7a2c10">唐</text></g>';
+  /* 建筑群 */
+  var B=[
+   [360,210,215,"#6e3a1c","#2e4a4a","柿集",2],[600,190,255,"#7a4420","#571f2e","茶楼",3],
+   [820,230,285,"#6e3a1c","#2e4a4a","呔商宴",3],[1080,180,225,"#7a4420","#3a2c5e","酒肆",2],
+   [1420,240,240,"#6e3a1c","#571f2e","梨园",2],[1690,200,270,"#7a4420","#2e4a4a","投壶",3],
+   [1920,190,225,"#6e3a1c","#3a2c5e","锦鲤",2],[2440,230,300,"#571f2e","#7a1408","唐王东征",3]];
+  B.forEach(function(b){s+=building(b[0],b[1],b[2],b[3],b[4],b[5],b[6])});
+  /* 晒谷场（左侧） */
+  s+='<g><rect x="0" y="392" width="350" height="56" fill="#8a5a2a"/><rect x="0" y="392" width="350" height="10" fill="#c9962e" opacity=".5"/>';
+  [[70,392,58],[180,398,72],[292,392,52]].forEach(function(g){
+    s+='<path d="M'+(g[0]-g[2])+' '+g[1]+' Q'+g[0]+' '+(g[1]-g[2]*1.15)+' '+(g[0]+g[2])+' '+g[1]+' Z" fill="#e8a13a"/>'
+      +'<path d="M'+(g[0]-g[2]*.6)+' '+g[1]+' Q'+g[0]+' '+(g[1]-g[2]*.95)+' '+(g[0]+g[2]*.6)+' '+g[1]+'" stroke="#c97a1e" stroke-width="3" fill="none"/>'
+      +'<path d="M'+(g[0]-g[2]*.3)+' '+g[1]+' Q'+g[0]+' '+(g[1]-g[2]*1.05)+' '+(g[0]+g[2]*.3)+' '+g[1]+'" stroke="#ffd23d" stroke-width="2.4" fill="none"/>';});
+  s+='<ellipse cx="128" cy="436" rx="42" ry="11" fill="#c9962e"/><ellipse cx="128" cy="432" rx="36" ry="9" fill="#f5c04e"/>'
+    +'<ellipse cx="238" cy="440" rx="36" ry="10" fill="#c9962e"/><ellipse cx="238" cy="436" rx="30" ry="8" fill="#ffd23d"/>'
+    /* 柿子树 */
+    +'<path d="M322 448 Q314 380 300 340 M314 392 Q282 362 256 356 M316 378 Q344 348 356 322" stroke="#3a2410" stroke-width="10" fill="none" stroke-linecap="round"/>'
+    +'<circle cx="268" cy="344" r="42" fill="#7a2c10" opacity=".85"/><circle cx="330" cy="318" r="48" fill="#8a3414" opacity=".85"/><circle cx="362" cy="356" r="36" fill="#7a2c10" opacity=".85"/>';
+  for(var pi=0;pi<26;pi++)s+='<circle cx="'+rnd(238,392)+'" cy="'+rnd(282,382)+'" r="'+rnd(6,9.5)+'" fill="#ff7a2a"/><circle cx="'+rnd(238,392)+'" cy="'+rnd(282,382)+'" r="3" fill="#ffb03d"/>';
+  s+='</g>';
+  /* 广场舞台（大众演出） */
+  s+='<g><rect x="1330" y="404" width="330" height="16" fill="#571f0c"/><rect x="1344" y="420" width="302" height="28" fill="#7a2c10"/>'
+    +'<rect x="1352" y="318" width="12" height="88" fill="#8a1408"/><rect x="1626" y="318" width="12" height="88" fill="#8a1408"/>'
+    +'<path d="M1328 322 Q1495 272 1662 322 Q1600 300 1495 300 Q1390 300 1328 322 Z" fill="#7a1408"/>'
+    +'<rect x="1408" y="292" width="174" height="34" rx="6" fill="#571f0c" stroke="#f5c04e" stroke-width="2.4"/>'
+    +'<text x="1495" y="317" font-size="23" font-weight="bold" letter-spacing="6" text-anchor="middle" fill="#ffe9a8">盛唐梨园</text>'
+    +'<path d="M1364 330 q30 40 0 74 M1626 330 q-30 40 0 74" stroke="#c93a2e" stroke-width="14" fill="none" opacity=".9"/></g>';
+  /* 石桥 */
+  s+='<g><path d="M1960 470 Q2085 392 2210 470 L2210 492 Q2085 424 1960 492 Z" fill="#8a7a6e"/>'
+    +'<path d="M1960 470 Q2085 392 2210 470" stroke="#d8c8b0" stroke-width="7" fill="none"/>';
+  for(var bi=0;bi<=8;bi++){var bt=bi/8,bx=1960+250*bt,by=470-78*Math.sin(Math.PI*bt);
+    s+='<rect x="'+(bx-4)+'" y="'+(by-26)+'" width="8" height="26" fill="#a89880"/><circle cx="'+bx+'" cy="'+(by-30)+'" r="6" fill="#c9b8a0"/>';}
+  s+='</g>';
+  /* 唐字灯柱 */
+  [420,760,1120,1560,1880,2220,2560].forEach(function(lx){
+    s+='<rect x="'+(lx-5)+'" y="330" width="10" height="118" fill="#3a2410"/>'
+      +'<rect x="'+(lx-17)+'" y="282" width="34" height="52" rx="7" fill="#c93a2e" stroke="#f5c04e" stroke-width="2.4"/>'
+      +'<text x="'+lx+'" y="319" font-size="27" font-weight="bold" text-anchor="middle" fill="#ffe9a8">唐</text>'
+      +'<circle cx="'+lx+'" cy="308" r="34" fill="#ff8a5e" opacity=".2"/>';
+  });
+  /* 灯笼天街 */
+  s+=lanternString(380,238,820,208,9)+lanternString(820,208,1280,232,9)
+    +lanternString(1280,232,1720,206,9)+lanternString(1720,206,2180,234,9)
+    +lanternString(2180,234,2640,210,9);
+  /* 街面 */
+  s+='<rect x="0" y="448" width="2680" height="26" fill="#4a2c14"/>';
+  for(var si=0;si<90;si++)s+='<ellipse cx="'+rnd(0,2680)+'" cy="'+rnd(452,470)+'" rx="'+rnd(14,30)+'" ry="4.5" fill="#5e3a1c"/>';
+  s+='<rect x="0" y="448" width="2680" height="4" fill="#c9962e" opacity=".65"/>';
+  /* 运河 */
+  s+='<rect x="0" y="474" width="2680" height="86" fill="url(#water)"/>';
+  for(var wi=0;wi<150;wi++){
+    var wx2=rnd(0,2680),wy=rnd(480,552);
+    s+='<rect class="shimmer" style="animation-delay:'+rnd(0,2.6)+'s" x="'+wx2+'" y="'+wy+'" width="'+rnd(10,44)+'" height="3" rx="2" fill="'+pick(["#ffca6a","#ff8a5e","#7ad8c8","#ffe9a8"])+'" opacity="'+rnd(.3,.85)+'"/>';
+  }
+  /* 灯影倒影柱 */
+  [420,760,1120,1560,1880,2220,2560].forEach(function(lx){
+    for(var rj=0;rj<7;rj++)s+='<rect class="shimmer" style="animation-delay:'+(rj*.3)+'s" x="'+(lx-rnd(8,16))+'" y="'+(480+rj*11)+'" width="'+rnd(16,32)+'" height="4" rx="2" fill="#ff7a4d" opacity=".55"/>';
+  });
+  s+=boatSVG(980,512,.92,"boatA",false)+boatSVG(2150,518,1.02,"boatB",true)+boatSVG(420,524,.7,"boatA",true);
+  /* 荷叶锦鲤 */
+  for(var hi=0;hi<16;hi++){var hx=rnd(60,2620),hy=rnd(492,548);
+    s+='<path d="M'+hx+' '+hy+' a17 7 0 1 1 24 3 l-12 -3 Z" fill="#1d6b4a" opacity=".9"/>';}
+  return '<svg class="bg" viewBox="0 0 2680 560" preserveAspectRatio="none" aria-label="河头老街夜景全景">'+s+'</svg>';
+}
+/* ================= NPC 数据 ================= */
+var NPCS={
+ libai:{name:"李白",role:"诗仙 · 酒肆雅座",desc:"「举杯邀明月，对影成三人。」对上诗仙的诗句，赏银大大的有！",
+   fig:{robe:"#e8e0d0",trim:"#37c8b4",item:"cup",beard:true},x:43.5,line:"好诗！当浮一大白！",reward:26},
+ zhuangyuan:{name:"状元郎",role:"新科状元 · 梨园门口",desc:"状元郎摆下考题擂台，答对一题赏银，答错也不罚，图个热闹。",
+   fig:{robe:"#c93a2e",trim:"#f5c04e",item:"scroll",hat:true},x:52.5,line:"阁下才学，佩服佩服！",reward:22},
+ shu:{name:"说书先生",role:"成语接龙 · 茶楼",desc:"惊堂木一拍：「接得上我的成语，银子就是你的！」",
+   fig:{robe:"#3a2c5e",trim:"#f5c04e",item:"fan"},x:27.5,line:"接得妙！满堂喝彩！",reward:20},
+ niangzi:{name:"卖花小娘子",role:"猜拳 · 灯笼天街",desc:"提着花篮的小娘子笑盈盈：「客官，猜拳赢了我，这篮花和银子都归你。」",
+   fig:{robe:"#ff5d8f",trim:"#ffe9a8",skirt:"#c93a6e",female:true,item:"lantern"},x:62.5,line:"哎呀，客官好手气！",reward:18},
+ hushang:{name:"胡商阿卜杜",role:"讨价还价 · 老车柿集",desc:"西域胡商的摊子上全是宝贝，把价砍下来，转手就能赚差价。",
+   fig:{robe:"#1d6b6b",trim:"#f5c04e",item:"abacus",beard:true},x:19.5,line:"朋友，你太会做生意了！",reward:24},
+ nongfu:{name:"老农伯",role:"晒谷场 · 柿子树下",desc:"「后生，帮老汉翻翻谷子，工钱少不了你的。」",
+   fig:{robe:"#6e5a2a",trim:"#e8a13a",item:"rake"},x:9.5,line:"好后生！谷子晒得匀！",reward:16}
+};
+var QUIZ={
+ libai:[
+  {q:"「举头望明月，」下一句是？",opts:["低头思故乡","对影成三人","疑是地上霜","把酒问青天"],a:0},
+  {q:"「飞流直下三千尺，」下一句是？",opts:["疑是银河落九天","碧水东流至此回","山随平野尽","月涌大江流"],a:0},
+  {q:"「天生我材必有用，」下一句是？",opts:["千金散尽还复来","莫使金樽空对月","与尔同销万古愁","烹羊宰牛且为乐"],a:0},
+  {q:"「朝辞白帝彩云间，」下一句是？",opts:["千里江陵一日还","两岸猿声啼不住","轻舟已过万重山","孤帆远影碧空尽"],a:0},
+  {q:"「桃花潭水深千尺，」下一句是？",opts:["不及汪伦送我情","忽闻岸上踏歌声","李白乘舟将欲行","唯见长江天际流"],a:0}],
+ zhuangyuan:[
+  {q:"唐朝的都城是哪里？",opts:["长安","洛阳","汴京","临安"],a:0},
+  {q:"「唐三彩」最常见的三种颜色是？",opts:["黄、绿、白","红、蓝、黑","青、紫、灰","金、银、铜"],a:0},
+  {q:"唐太宗李世民的年号是？",opts:["贞观","开元","永徽","天宝"],a:0},
+  {q:"我国古代四大发明中，唐朝时已广泛用于航海的是？",opts:["指南针","造纸术","印刷术","火药"],a:0},
+  {q:"「大唐西市」里最出名的外国商人来自？",opts:["波斯与大食","东瀛","高丽","天竺"],a:0}],
+ shu:[
+  {q:"成语接龙：「一心一意」→ 下一个？",opts:["意气风发","三心二意","心花怒放","一目十行"],a:0},
+  {q:"成语接龙：「马到成功」→ 下一个？",opts:["功成名就","一马当先","成千上万","功亏一篑"],a:0},
+  {q:"成语接龙：「花好月圆」→ 下一个？",opts:["圆满结束","花言巧语","月明星稀","好事成双"],a:0},
+  {q:"成语接龙：「龙飞凤舞」→ 下一个？",opts:["舞文弄墨","龙马精神","凤毛麟角","飞黄腾达"],a:0},
+  {q:"成语接龙：「金玉满堂」→ 下一个？",opts:["堂堂正正","金碧辉煌","玉石俱焚","满载而归"],a:0}],
+ riddle:[
+  {q:"灯谜：一口咬掉牛尾巴（打一字）",opts:["告","吴","吞","哞"],a:0},
+  {q:"灯谜：半个月亮（打一字）",opts:["胖","有","明","朋"],a:0},
+  {q:"灯谜：上下难分（打一字）",opts:["卡","卜","正","二"],a:0},
+  {q:"灯谜：一人一张口，口下长只手（打一字）",opts:["拿","合","拾","掌"],a:0},
+  {q:"灯谜：山上还有山（打一字）",opts:["出","岳","崇","岛"],a:0}]
+};
+function shuffledQ(bank){
+  var item=pick(bank),opts=item.opts.map(function(t,i){return{t:t,ok:i===item.a}});
+  for(var i=opts.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=opts[i];opts[i]=opts[j];opts[j]=tmp;}
+  return{q:item.q,opts:opts};
+}
+function hearts(id){var n=Math.min(5,S.aff[id]||0),s="";for(var i=0;i<5;i++)s+=i<n?"❤️":"🤍";return s}
+function addAff(id){S.aff[id]=(S.aff[id]||0)+1;save();}
+
+/* ================= 场景挂载 ================= */
+var HOTSPOTS=[
+ {x:6.7,y:52,tab:"grain",t:"🌾 晒谷场",s:"帮忙赚工钱"},
+ {x:20.9,y:40,tab:"fun",t:"🍅 老车柿集",s:"娱乐 · 锦鲤池"},
+ {x:36.6,y:34,tab:"food",t:"🍜 呔商宴",s:"水上市集吃饭"},
+ {x:55.8,y:44,tab:"show",t:"🎭 盛唐梨园",s:"大众演出免费"},
+ {x:66.8,y:36,tab:"game",t:"🎯 投壶套圈",s:"游戏赢银两"},
+ {x:77.8,y:46,tab:"water",t:"⛵ 运河码头",s:"坐画舫游河"},
+ {x:95.3,y:32,tab:"vip",t:"👑 唐王东征",s:"VIP 特别演出",vip:true}
+];
+var ZONES=[[6.7,"晒 谷 场"],[20.9,"老 车 柿 集"],[36.6,"水 上 市 集"],[55.8,"盛 唐 广 场"],[66.8,"游 戏 街"],[82,"唐 津 运 河"],[95.3,"贵 宾 剧 场"]];
+function mountScene(){
+  var p=$("panorama"),html=buildScene();
+  ZONES.forEach(function(z){html+='<div class="zone-label" style="left:'+z[0]+'%;top:9%">'+z[1]+'</div>';});
+  HOTSPOTS.forEach(function(h,i){
+    html+='<button class="hotspot'+(h.vip?" vip":"")+'" style="left:'+h.x+'%;top:'+h.y+'%;animation-delay:'+(i*.3)+'s" onclick="goTab(\''+h.tab+'\')">'+h.t+'<small>'+h.s+'</small></button>';
+  });
+  Object.keys(NPCS).forEach(function(id){
+    var n=NPCS[id];
+    html+='<button class="npc-fig" id="fig-'+id+'" style="left:'+n.x+'%;bottom:15.6%" onclick="talkNPC(\''+id+'\')" aria-label="'+n.name+'">'
+      +'<span class="tag">'+n.name+'</span><span class="bubble" id="bub-'+id+'"></span>'
+      +personSVG(Object.assign({h:128},n.fig))+'</button>';
+  });
+  /* 游客群像 */
+  var guests=[{x:15,robe:"#7a4a8a",female:true,skirt:"#5e3a8a"},{x:33,robe:"#2e6b8a"},{x:48,robe:"#b85a2a",female:true,skirt:"#8a3a5e"},
+    {x:59,robe:"#4a6b2e"},{x:71,robe:"#8a2c4a",female:true,skirt:"#5e2c6e"},{x:87,robe:"#2c4a7a"},{x:91.5,robe:"#a87a1e",female:true,skirt:"#7a5a2a"}];
+  guests.forEach(function(g,i){
+    html+='<div class="npc-fig" style="left:'+g.x+'%;bottom:15.2%;animation-delay:'+(i*.5)+'s;pointer-events:none">'
+      +personSVG({h:102,robe:g.robe,female:g.female,skirt:g.skirt,trim:"#ffe9a8",item:i%3===0?"lantern":(i%3===1?"fan":null)})+'</div>';
+  });
+  p.innerHTML=html;
+  var moon=document.getElementById("moonG2"),moonClicks=0,moonTimer=null;
+  if(moon)moon.addEventListener("click",function(){
+    moonClicks++;sfx("pop");
+    clearTimeout(moonTimer);moonTimer=setTimeout(function(){moonClicks=0},2600);
+    if(moonClicks>=5){moonClicks=0;fireworksShow("🌕 月圆之夜 · 烟花庆典","连点月亮的彩蛋被你发现啦！河头老街为你放一场烟花雨 🎆");bump(0,15);}
+    else if(moonClicks===3)toast("🌕 月亮好像眨了眨眼……再点两下试试？");
+  });
+  /* NPC 随机冒泡 */
+  var lines=["客官，来玩呀！","今晚打铁花可好看了！","银子赚够了去坐画舫！","呔商宴的棋子烧饼绝了！","锦鲤池里有金鲤哦…"];
+  setInterval(function(){
+    var ids=Object.keys(NPCS),id=pick(ids),fig=$("fig-"+id),bub=$("bub-"+id);
+    if(!fig||fig.classList.contains("talk"))return;
+    bub.textContent=pick(lines);fig.classList.add("talk");
+    setTimeout(function(){fig.classList.remove("talk")},2400);
+  },5200);
+}
+function talkNPC(id){
+  var fig=$("fig-"+id),bub=$("bub-"+id),n=NPCS[id];
+  if(fig&&bub){bub.textContent=pick(["客官里面请！","就等你啦！","来来来，试试手气！"]);fig.classList.add("talk");
+    setTimeout(function(){fig.classList.remove("talk")},2200);}
+  sfx("pop");goTab("npc");setTimeout(function(){startNPC(id)},60);
+}
+
+/* ================= 导航与面板 ================= */
+var TABS=[["home","🏮 逛街指南"],["npc","🎎 NPC 互动"],["food","🍜 吃饭"],["game","🎯 游戏"],
+ ["fun","🎡 娱乐"],["water","⛵ 水上游玩"],["vip","👑 VIP 演出"],["show","🎭 大众演出"],
+ ["grain","🌾 晒谷场"],["ledger","🧾 账本"]];
+var curTab="home";
+function renderNav(){
+  $("nav").innerHTML=TABS.map(function(t){
+    return '<button class="'+(t[0]===curTab?"on":"")+'" onclick="goTab(\''+t[0]+'\')">'+t[1]+'</button>';
+  }).join("");
+}
+function goTab(tab){
+  curTab=tab;renderNav();sfx("pop");
+  var fn={home:panelHome,npc:panelNPC,food:panelFood,game:panelGame,fun:panelFun,
+    water:panelWater,vip:panelVIP,show:panelShow,grain:panelGrain,ledger:panelLedger}[tab];
+  $("panelHost").innerHTML='<section class="panel">'+fn()+'</section>';
+  if(tab==="show")tickShowClock();
+  var host=$("panelHost");
+  if(host.getBoundingClientRect().top>window.innerHeight-80)
+    host.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function panelHome(){
+  return '<h2>🏮 夜游河头老街</h2><div class="sub">唐山丰南 · 唐津运河两岸的盛唐夜游。玩法就一条：<b>和 NPC 互动赚银两 → 花银两吃喝玩乐看演出</b>，花得越多称号越尊贵。左右滑动上面的全景，点招牌、点人物都能进。</div>'
+  +'<div class="grid">'
+  +'<div class="card"><div class="big">🎎</div><h3>先赚钱</h3><p>李白对诗、状元考题、成语接龙、猜拳、砍价、晒谷</p><button class="buy" onclick="goTab(\'npc\')">找 NPC 互动</button></div>'
+  +'<div class="card"><div class="big">🍜</div><h3>再花钱</h3><p>呔商宴、水上市集、画舫游河、VIP 打铁花</p><button class="buy" onclick="goTab(\'food\')">去吃饭</button></div>'
+  +'<div class="card"><div class="big">👑</div><h3>终极目标</h3><p>累计消费 1100 两，成为「唐王座上宾」</p><button class="buy ghost" onclick="goTab(\'vip\')">看 VIP 演出</button></div>'
+  +'</div><div class="msg">💡 彩蛋：连点天上的月亮 5 下有惊喜；锦鲤池里藏着金鲤。</div>';
+}
+/* ================= NPC 互动 ================= */
+function panelNPC(){
+  var html='<h2>🎎 NPC 互动 · 赚银两</h2><div class="sub">老街上的唐装 NPC 个个有绝活，互动赢了就赏银，好感度攒满还有额外红包。</div>';
+  Object.keys(NPCS).forEach(function(id){
+    var n=NPCS[id];
+    html+='<div class="npc-row"><div class="fig">'+personSVG(Object.assign({h:92},n.fig))+'</div>'
+      +'<div class="info"><h3>'+n.name+' <span style="font-size:12px;color:var(--dim)">'+n.role+'</span></h3>'
+      +'<p>'+n.desc+'</p><div class="hearts">'+hearts(id)+'</div></div>'
+      +'<button class="buy" onclick="startNPC(\''+id+'\')">互动</button></div>';
+  });
+  return html+'<div id="npcStage"></div>';
+}
+function npcStage(html){var el=$("npcStage");if(el){el.innerHTML='<div class="stage">'+html+'</div>';
+  el.scrollIntoView({behavior:"smooth",block:"nearest"});}}
+function rewardNPC(id,base){
+  addAff(id);
+  var bonus=(S.aff[id]%5===0)?30:0;
+  earn(base+bonus,NPCS[id].name+"互动赏银");
+  bump(0,4);
+  return bonus?' 好感度拉满，额外红包 +30 两！':"";
+}
+function startNPC(id){
+  if(curTab!=="npc"){goTab("npc");}
+  var n=NPCS[id];
+  if(id==="nongfu"){goTab("grain");return;}
+  if(id==="niangzi"){
+    npcStage('<div class="q">🌸 小娘子伸出小手：「石头、剪刀、布！赢我 '+n.reward+' 两，输了不罚，平局再来！」</div>'
+      +'<div class="opts" style="grid-template-columns:1fr 1fr 1fr">'
+      +'<button onclick="caiquan(0)" style="font-size:30px">✊<br><span style="font-size:14px">石头</span></button>'
+      +'<button onclick="caiquan(1)" style="font-size:30px">✌️<br><span style="font-size:14px">剪刀</span></button>'
+      +'<button onclick="caiquan(2)" style="font-size:30px">🖐️<br><span style="font-size:14px">布</span></button></div>'
+      +'<div class="msg" id="cqMsg"></div>');
+    return;
+  }
+  if(id==="hushang"){
+    var goods=pick([["波斯琉璃盏",120],["西域葡萄美酒",90],["大食香料包",80],["胡旋舞铜铃",70],["夜光杯一对",110]]);
+    window._haggle={name:goods[0],price:goods[1],floor:Math.round(goods[1]*.45),rounds:0};
+    npcStage('<div class="q">🧔 胡商捧出「'+goods[0]+'」：「朋友，好东西！只要 <b style="color:#ffd23d">'+goods[1]+' 两</b>！」<br><span style="font-size:14px;color:var(--dim)">砍得越低，转手赚得越多。砍太狠他会生气收摊哦。</span></div>'
+      +'<div class="opts"><button onclick="haggle(0.85)">小砍一刀（-15%）</button>'
+      +'<button onclick="haggle(0.65)">狠砍（-35%）</button>'
+      +'<button onclick="haggle(0.45)">对半砍！</button>'
+      +'<button onclick="haggleDeal()">🤝 就这个价，成交转手</button></div>'
+      +'<div class="msg" id="hgMsg">当前价：'+goods[1]+' 两</div>');
+    return;
+  }
+  var bank=QUIZ[id],item=shuffledQ(bank);
+  window._quiz={id:id,item:item};
+  npcStage('<div class="q">'+personSVG(Object.assign({h:76},n.fig))+'<br>'+n.name+'出题：'+item.q+'</div>'
+    +'<div class="opts">'+item.opts.map(function(o,i){
+        return '<button onclick="answerQuiz(this,'+i+')">'+o.t+'</button>';}).join("")+'</div>'
+    +'<div class="msg" id="qMsg">答对赏 '+n.reward+' 两</div>');
+}
+function answerQuiz(btn,i){
+  var q=window._quiz;if(!q||q.done)return;q.done=true;
+  var ok=q.item.opts[i].ok;
+  btn.classList.add(ok?"right":"wrong");
+  if(ok){sfx("win");var extra=rewardNPC(q.id,NPCS[q.id].reward);
+    $("qMsg").innerHTML="🎉 "+NPCS[q.id].line+" +"+NPCS[q.id].reward+" 两"+extra;}
+  else{sfx("no");
+    var right=q.item.opts.filter(function(o){return o.ok})[0].t;
+    $("qMsg").innerHTML="😅 差一点！正确答案是「"+right+"」。再来一题？";}
+  $("qMsg").innerHTML+='<br><button class="buy" style="width:auto;margin-top:8px;padding:9px 22px" onclick="startNPC(\''+q.id+'\')">再来一题</button>';
+}
+function caiquan(mine){
+  var names=["✊ 石头","✌️ 剪刀","🖐️ 布"],hers=ri(0,2),msg=$("cqMsg");
+  var win=(mine===0&&hers===1)||(mine===1&&hers===2)||(mine===2&&hers===0);
+  if(mine===hers){sfx("pop");msg.innerHTML="你出 "+names[mine]+"，她也出 "+names[hers]+"，平局！再来！";return;}
+  if(win){sfx("win");var extra=rewardNPC("niangzi",NPCS.niangzi.reward);
+    msg.innerHTML="你出 "+names[mine]+"，她出 "+names[hers]+"。🎉 "+NPCS.niangzi.line+" +"+NPCS.niangzi.reward+" 两"+extra;}
+  else{sfx("no");msg.innerHTML="你出 "+names[mine]+"，她出 "+names[hers]+"。😜 小娘子掩嘴笑：「客官，再练练哦。」不罚银，再来！";}
+}
+function haggle(f){
+  var h=window._haggle;if(!h)return;h.rounds++;
+  var offer=Math.round(h.price*f);
+  if(offer<h.floor||(h.rounds>=3&&Math.random()<.45)){
+    sfx("no");window._haggle=null;
+    $("hgMsg").innerHTML="🧔💢 胡商把宝贝一收：「朋友，这个价我亏本啦，不卖了不卖了！」<br>"
+      +'<button class="buy" style="width:auto;margin-top:8px;padding:9px 22px" onclick="startNPC(\'hushang\')">换个宝贝再砍</button>';
+    return;
+  }
+  h.price=offer;sfx("pop");
+  $("hgMsg").innerHTML="🧔 胡商咬咬牙：「行行行，<b style='color:#ffd23d'>"+offer+" 两</b>，不能再低啦！」转手价约 "+Math.round(offer*1.7)+" 两。";
+}
+function haggleDeal(){
+  var h=window._haggle;if(!h)return;
+  var profit=Math.max(8,Math.round(h.price*.7));
+  window._haggle=null;sfx("win");
+  var extra=rewardNPC("hushang",profit);
+  $("hgMsg").innerHTML="🤝 成交！「"+h.name+"」"+h.price+" 两拿下，转手卖给茶楼掌柜，净赚 <b style='color:#5ee08a'>"+profit+" 两</b>！"+extra
+    +'<br><button class="buy" style="width:auto;margin-top:8px;padding:9px 22px" onclick="startNPC(\'hushang\')">再淘一件</button>';
+}
+
+/* ================= 吃饭 ================= */
+var FOODS=[
+ {e:"🍜",n:"唐山棋子烧饼",p:12,sat:16,mood:6,d:"外皮酥脆、肉馅多汁，河头老街头号小吃"},
+ {e:"🦐",n:"运河河鲜锅",p:38,sat:34,mood:12,d:"唐津运河现捞河虾小鱼，鲜掉眉毛"},
+ {e:"🍢",n:"水上市集烤串",p:18,sat:18,mood:10,d:"坐在船边撸串，烟火气拉满"},
+ {e:"🥟",n:"呔商宴蒸饺",p:24,sat:26,mood:9,d:"皮薄馅大，蘸醋一口一个"},
+ {e:"🍧",n:"冰镇酸梅汤",p:8,sat:6,mood:12,d:"逛累了来一碗，透心凉"},
+ {e:"🍰",n:"柿子流心糕",p:15,sat:12,mood:14,d:"老车柿集限定，软糯香甜"},
+ {e:"🍗",n:"盛唐烤全羊（拼桌）",p:66,sat:55,mood:20,d:"贵客才点得起的排面菜"},
+ {e:"🍵",n:"茶楼茉莉香片",p:10,sat:4,mood:10,d:"听着说书喝茶，慢悠悠"}
+];
+function panelFood(){
+  return '<h2>🍜 吃饭 · 呔商宴 & 水上市集</h2><div class="sub">花银两点菜，伙计现做现上。吃饱了心情好，逛街都有劲儿。当前饱食度 '+Math.round(S.sat)+'%，心情 '+Math.round(S.mood)+'%。</div>'
+   +'<div class="grid">'+FOODS.map(function(f,i){
+     return '<div class="card"><div class="big" id="food-'+i+'">'+f.e+'</div><h3>'+f.n+'</h3><p>'+f.d+'<br>饱食 +'+f.sat+' · 心情 +'+f.mood+'</p>'
+       +'<button class="buy" onclick="eatFood('+i+',this)">'+f.p+' 两 · 来一份</button></div>';}).join("")
+   +'</div><div class="msg" id="foodMsg"></div>';
+}
+function eatFood(i,btn){
+  var f=FOODS[i];
+  if(!spend(f.p,"吃饭 · "+f.n))return;
+  btn.disabled=true;btn.textContent="伙计上菜中…";
+  var el=$("food-"+i);el.classList.add("steam");sfx("pop");
+  setTimeout(function(){
+    el.classList.remove("steam");btn.disabled=false;btn.textContent=f.p+" 两 · 再来一份";
+    bump(f.sat,f.mood);sfx("eat");
+    $("foodMsg").innerHTML="😋 「"+f.n+"」上桌啦！"+pick(["香气扑鼻，邻桌都馋哭了。","伙计吆喝：客官慢用！","吃得满嘴油光，幸福感爆棚。","唐装小姐姐路过都多看了一眼。"]);
+    if(S.sat>=98)toast("🐷 饱食度拉满！再吃就要扶墙走啦");
+  },900);
+}
+/* ================= 游戏 ================= */
+function panelGame(){
+  return '<h2>🎯 游戏街 · 赢银两</h2><div class="sub">套圈、投壶、猜灯谜，每局 5 两入场，手法好能翻好几倍。</div>'
+  +'<div class="grid">'
+  +'<div class="card"><div class="big">⭕</div><h3>套圈</h3><p>指针停在金色区套中大奖，绿色区也有奖</p><button class="buy" onclick="startTiming(\'ring\')">5 两 · 开套</button></div>'
+  +'<div class="card"><div class="big">🏺</div><h3>投壶</h3><p>君子六艺之一，蓄力投箭进壶耳最值钱</p><button class="buy" onclick="startTiming(\'touhu\')">5 两 · 开投</button></div>'
+  +'<div class="card"><div class="big">🏮</div><h3>猜灯谜</h3><p>灯笼天街的谜面，答对赏 18 两</p><button class="buy" onclick="startRiddle()">5 两 · 猜谜</button></div>'
+  +'</div><div id="gameStage"></div>';
+}
+var timingRAF=null;
+function startTiming(kind){
+  if(!spend(5,kind==="ring"?"游戏 · 套圈":"游戏 · 投壶"))return;
+  var goldL=rnd(38,62);
+  window._timing={kind:kind,pos:0,dir:1,goldL:goldL,running:true};
+  $("gameStage").innerHTML='<div class="stage"><div class="q">'
+    +(kind==="ring"?"⭕ 指针晃到<b style='color:#ffd23d'>金色区</b>时按下，套中大奖 45 两；绿色区 16 两":"🏺 蓄力指针停在<b style='color:#ffd23d'>金色区</b>，箭进壶耳赏 45 两；绿色区 16 两")
+    +'</div><div class="bar-wrap"><div class="bar-zone" style="left:'+(goldL-13)+'%;width:38%"></div>'
+    +'<div class="bar-zone goldz" style="left:'+goldL+'%;width:12%"></div>'
+    +'<div class="bar-needle" id="needle" style="left:0%"></div></div>'
+    +'<button class="big-act" onclick="stopTiming()">'+(kind==="ring"?"扔圈！":"投箭！")+'</button>'
+    +'<div class="msg" id="timMsg"></div></div>';
+  cancelAnimationFrame(timingRAF);
+  var step=function(){
+    var t=window._timing;if(!t||!t.running)return;
+    t.pos+=t.dir*1.9;if(t.pos>=99){t.pos=99;t.dir=-1}if(t.pos<=0){t.pos=0;t.dir=1}
+    var nd=$("needle");if(nd)nd.style.left=t.pos+"%";
+    timingRAF=requestAnimationFrame(step);
+  };
+  timingRAF=requestAnimationFrame(step);
+}
+function stopTiming(){
+  var t=window._timing;if(!t||!t.running)return;t.running=false;
+  var p=t.pos,msg=$("timMsg");
+  if(p>=t.goldL&&p<=t.goldL+12){
+    sfx("win");earn(45,t.kind==="ring"?"套圈大奖":"投壶壶耳");bump(0,10);
+    msg.innerHTML=t.kind==="ring"?"🎉 正中金圈！套中了最大的唐三彩马，摊主含泪赔付 45 两！":"🎉 箭入壶耳！满堂喝彩，赏银 45 两！";
+  }else if(p>=t.goldL-13&&p<=t.goldL+25){
+    sfx("coin");earn(16,t.kind==="ring"?"套圈小奖":"投壶入壶");bump(0,5);
+    msg.innerHTML=t.kind==="ring"?"⭕ 套中个小瓷瓶，折银 16 两，不亏！":"🏺 箭稳稳入壶，赏 16 两！";
+  }else{
+    sfx("no");msg.innerHTML=t.kind==="ring"?"😅 圈子弹飞了，摊主笑眯眯：再来一把？":"😅 箭擦着壶口飞过，就差一点！";
+  }
+  msg.innerHTML+='<br><button class="buy" style="width:auto;margin-top:8px;padding:9px 22px" onclick="startTiming(\''+t.kind+'\')">再来一局（5 两）</button>';
+}
+function startRiddle(){
+  if(!spend(5,"游戏 · 猜灯谜"))return;
+  var item=shuffledQ(QUIZ.riddle);window._riddle={item:item};
+  $("gameStage").innerHTML='<div class="stage"><div class="q">🏮 '+item.q+'</div><div class="opts">'
+    +item.opts.map(function(o,i){return '<button onclick="answerRiddle(this,'+i+')">'+o.t+'</button>'}).join("")
+    +'</div><div class="msg" id="ridMsg">答对赏 18 两</div></div>';
+}
+function answerRiddle(btn,i){
+  var r=window._riddle;if(!r||r.done)return;r.done=true;
+  if(r.item.opts[i].ok){btn.classList.add("right");sfx("win");earn(18,"猜灯谜赏银");bump(0,6);
+    $("ridMsg").innerHTML="🎉 猜对啦！守灯人把 18 两赏银双手奉上。";}
+  else{btn.classList.add("wrong");sfx("no");
+    $("ridMsg").innerHTML="😅 谜底是「"+r.item.opts.filter(function(o){return o.ok})[0].t+"」，灯笼晃了晃，像在笑你。";}
+  $("ridMsg").innerHTML+='<br><button class="buy" style="width:auto;margin-top:8px;padding:9px 22px" onclick="startRiddle()">再猜一个（5 两）</button>';
+}
+
+/* ================= 娱乐 ================= */
+function panelFun(){
+  return '<h2>🎡 娱乐 · 老车柿集 & 锦鲤池</h2><div class="sub">买柿子、许愿、打卡拍照，老街的快乐不重样。</div>'
+  +'<div class="grid">'
+  +'<div class="card"><div class="big">🍅</div><h3>老车柿集</h3><p>柿子红了，买一筐柿饼带回家（心情 +12）</p><button class="buy" onclick="buyPersimmon()">14 两 · 买柿饼</button></div>'
+  +'<div class="card"><div class="big">🐠</div><h3>锦鲤池许愿</h3><p>投一枚银子许愿，听说池里有金鲤…</p><button class="buy" onclick="koiWish()">6 两 · 许个愿</button></div>'
+  +'<div class="card"><div class="big">📸</div><h3>唐字灯柱打卡</h3><p>网红机位！拍一张盛唐大片（心情 +10）</p><button class="buy" onclick="photoSpot()">10 两 · 拍照</button></div>'
+  +'<div class="card"><div class="big">🎠</div><h3>运河摩天轮</h3><p>升到最高处，整条老街尽收眼底（心情 +18）</p><button class="buy" onclick="ferris()">30 两 · 坐一圈</button></div>'
+  +'</div><div class="msg" id="funMsg"></div>';
+}
+function buyPersimmon(){
+  if(!spend(14,"娱乐 · 老车柿集柿饼"))return;
+  bump(8,12);sfx("eat");
+  $("funMsg").innerHTML="🍅 柿饼软糯流心，摊主大娘又塞了两个鲜柿子：「后生，柿柿如意！」";
+}
+function koiWish(){
+  if(!spend(6,"娱乐 · 锦鲤池许愿"))return;
+  S.koi++;sfx("splash");bump(0,6);
+  var golden=Math.random()<.16||S.koi===7;
+  if(golden){
+    setTimeout(function(){sfx("win");earn(88,"金鲤吐银");bump(0,20);
+      toast("🐠✨ 金鲤跃出水面，吐出一锭银子！+88 两");},650);
+    $("funMsg").innerHTML="🐠✨ 水面金光一闪——是传说中的金鲤！它朝你吐了个泡泡……";
+  }else{
+    $("funMsg").innerHTML="🐠 "+pick(["锦鲤们围过来抢食，愿望收到了。","一尾红鲤跃出水面，好兆头！","池水泛起涟漪，心愿随波远去。","锦鲤摆尾，像在说：会实现的。"]);
+  }
+  save();
+}
+function photoSpot(){
+  if(!spend(10,"娱乐 · 唐字灯柱打卡"))return;
+  var f=$("flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go");
+  sfx("shutter");bump(0,10);S.photo++;save();
+  $("funMsg").innerHTML="📸 咔嚓！唐字灯柱+灯笼天街同框，这张发朋友圈必火（已打卡 "+S.photo+" 张）。";
+}
+function ferris(){
+  if(!spend(30,"娱乐 · 运河摩天轮"))return;
+  bump(0,18);
+  openOverlay("🎠 运河摩天轮",
+    '<div class="boat-scene"><div style="position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center">'
+    +'<div style="font-size:130px;animation:spinSlow 14s linear infinite;display:inline-block">🎡</div>'
+    +'<div style="font-size:44px;margin-top:-26px">🏮🌉🏮</div></div>'
+    +'<div class="ov-caption">缓缓升到最高处——唐津运河像一条金带子，<br>整条河头老街灯火通明，美得不像话 ✨</div></div>'
+    +'<style>@keyframes spinSlow{to{transform:rotate(360deg)}}</style>');
+  sfx("win");
+}
+
+/* ================= 水上游玩 ================= */
+function panelWater(){
+  return '<h2>⛵ 水上游玩 · 唐津运河</h2><div class="sub">夜游运河是河头老街的灵魂：画舫缓行、花船巡游，两岸灯火倒映水中。</div>'
+  +'<div class="grid">'
+  +'<div class="card"><div class="big">🛶</div><h3>画舫游河</h3><p>乘画舫巡游运河，听船娘唱小曲（心情 +16）</p><button class="buy" onclick="boatRide(false)">36 两 · 上船</button></div>'
+  +'<div class="card"><div class="big">🌸</div><h3>花船巡游 VIP 舱</h3><p>鲜花簇拥的花船，船头有唐装舞姬献舞（心情 +26）</p><button class="buy" onclick="boatRide(true)">88 两 · 登花船</button></div>'
+  +'<div class="card"><div class="big">🏮</div><h3>放河灯</h3><p>写下心愿放一盏河灯，漂向运河深处（心情 +9）</p><button class="buy" onclick="riverLantern()">9 两 · 放河灯</button></div>'
+  +'</div><div class="msg" id="waterMsg"></div>';
+}
+function boatStripSVG(){
+  var s='<svg width="3200" height="320" viewBox="0 0 3200 320">';
+  for(var rep=0;rep<2;rep++){
+    var off=rep*1600;
+    var B=[[60,200,170,"#6e3a1c","食"],[280,170,215,"#7a4420","茶"],[500,220,185,"#571f2e","戏"],
+           [780,180,230,"#6e3a1c","酒"],[1010,210,195,"#3a2c5e","锦"],[1280,190,220,"#7a4420","唐"]];
+    B.forEach(function(b){
+      var x=off+b[0],w=b[1],h=b[2],y=320-h;
+      s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+b[3]+'"/>'
+        +'<path d="M'+(x-26)+' '+(y+4)+' Q'+(x+w/2)+' '+(y-38)+' '+(x+w+26)+' '+(y+4)+' Q'+(x+w)+' '+(y-14)+' '+(x+w/2)+' '+(y-12)+' Q'+x+' '+(y-14)+' '+(x-26)+' '+(y+4)+' Z" fill="#571f2e"/>';
+      for(var r=0;r<3;r++)for(var c=0;c<3;c++)
+        s+='<rect x="'+(x+18+c*(w-36)/3)+'" y="'+(y+24+r*(h-50)/3)+'" width="'+((w-36)/3-12)+'" height="26" rx="3" fill="#ffca6a" opacity="'+rnd(.65,1)+'"/>';
+      s+='<rect x="'+(x+w-30)+'" y="'+(y+14)+'" width="30" height="46" rx="5" fill="#7a1408" stroke="#f5c04e" stroke-width="2"/>'
+        +'<text x="'+(x+w-15)+'" y="'+(y+47)+'" font-size="23" font-weight="bold" text-anchor="middle" fill="#ffe9a8">'+b[4]+'</text>';
+    });
+    for(var li=0;li<14;li++){
+      var lx=off+40+li*112,ly=58+Math.sin(li*1.3)*20;
+      s+='<ellipse cx="'+lx+'" cy="'+ly+'" rx="13" ry="16" fill="'+pick(["#ff5a3d","#ffb03d","#ff5d8f","#ffd23d"])+'"/><circle cx="'+lx+'" cy="'+ly+'" r="22" fill="#ff8a5e" opacity=".18"/>';
+    }
+  }
+  return s+'</svg>';
+}
+function boatRide(flower){
+  if(!spend(flower?88:36,flower?"水上 · 花船巡游":"水上 · 画舫游河"))return;
+  bump(0,flower?26:16);sfx("splash");
+  var dancers=flower?'<div style="position:absolute;left:50%;bottom:30%;transform:translateX(-50%);display:flex;gap:6px;z-index:3">'
+     +personSVG({h:86,female:true,robe:"#ff5d8f",skirt:"#c93a6e",trim:"#ffe9a8"})
+     +personSVG({h:86,female:true,robe:"#37c8b4",skirt:"#1d6b6b",trim:"#ffe9a8"})
+     +personSVG({h:86,female:true,robe:"#ffb03d",skirt:"#c93a2e",trim:"#ffe9a8"})+'</div>':"";
+  openOverlay(flower?"🌸 花船巡游":"🛶 画舫游河",
+    '<div class="boat-scene"><div class="boat-strip">'+boatStripSVG()+'</div>'
+    +dancers
+    +'<div class="boat-fig"><svg width="340" height="150" viewBox="-140 -110 280 160">'
+    +'<path d="M-130 26 Q0 58 138 24 L112 -4 L-104 -4 Z" fill="#5a2c10"/><path d="M-130 26 Q0 58 138 24" stroke="#f5c04e" stroke-width="5" fill="none"/>'
+    +'<rect x="-84" y="-60" width="164" height="58" rx="7" fill="#7a3a14"/>'
+    +'<rect x="-72" y="-50" width="30" height="42" rx="3" fill="#ffca6a"/><rect x="-30" y="-50" width="30" height="42" rx="3" fill="#ffe0a0"/><rect x="12" y="-50" width="30" height="42" rx="3" fill="#ffca6a"/><rect x="52" y="-50" width="22" height="42" rx="3" fill="#ffe0a0"/>'
+    +'<path d="M-106 -60 Q0 -112 106 -60 Q80 -76 0 -78 Q-80 -76 -106 -60 Z" fill="#2e4a4a"/><path d="M-106 -60 Q0 -112 106 -60" stroke="#f5c04e" stroke-width="3.4" fill="none"/>'
+    +(flower?'<circle cx="-66" cy="-76" r="13" fill="#ff5d8f"/><circle cx="-34" cy="-88" r="15" fill="#ff8fb3"/><circle cx="0" cy="-92" r="16" fill="#e2483d"/><circle cx="36" cy="-88" r="15" fill="#ffb3c9"/><circle cx="68" cy="-76" r="13" fill="#ff5d8f"/><circle cx="0" cy="-92" r="6" fill="#ffd23d"/>'
+            :'<ellipse cx="-94" cy="-34" rx="11" ry="15" fill="#ff5a3d"/><ellipse cx="96" cy="-34" rx="11" ry="15" fill="#ffb03d"/>')
+    +'<ellipse cx="0" cy="50" rx="122" ry="10" fill="#ffca6a" opacity=".25"/></svg></div>'
+    +'<div class="ov-caption">'+(flower?"花船缓缓驶过石桥，舞姬的水袖拂过灯影，<br>两岸游客纷纷举起手机——今晚你就是主角 🌸"
+      :"画舫缓行，船娘轻唱《运河谣》，<br>两岸灯火在水里碎成一片金箔 🛶")+'</div></div>');
+}
+function riverLantern(){
+  if(!spend(9,"水上 · 放河灯"))return;
+  bump(0,9);sfx("splash");
+  $("waterMsg").innerHTML="🏮 河灯顺流而下，和满河灯影汇成一条光带，愿望一定能实现。";
+  toast("🏮 河灯漂远啦，心愿 +1");
+}
+/* ================= VIP 演出 ================= */
+function panelVIP(){
+  return '<h2>👑 VIP 特别演出</h2><div class="sub">贵宾剧场的王牌节目，银两买票、贵宾席就座。攒够银子一定要看一次打铁花！</div>'
+  +'<div class="grid">'
+  +'<div class="card" style="border-color:#ffd23d"><div class="big">🎇</div><h3>打铁花</h3><p>1600℃ 铁水泼洒成漫天金雨，非遗绝技（心情 +30）</p><button class="buy" onclick="ironFlower()">120 两 · 贵宾票</button></div>'
+  +'<div class="card" style="border-color:#ffd23d"><div class="big">⚔️</div><h3>《唐王东征》实景演出</h3><p>唐王李世民东征高句丽，战马嘶鸣、旌旗蔽空（心情 +34）</p><button class="buy" onclick="tangKing()">160 两 · 贵宾票</button></div>'
+  +'<div class="card"><div class="big">💃</div><h3>《霓裳羽衣舞》</h3><p>杨贵妃同款，贵宾茶座边品茶边看（心情 +22）</p><button class="buy" onclick="neonDance()">80 两 · 茶座票</button></div>'
+  +'</div><div class="msg">当前银两 '+S.silver+' 两 · 累计消费 '+S.spent+' 两 · 称号「'+curTitle()+'」</div>';
+}
+function ironFlower(){
+  if(!spend(120,"VIP · 打铁花贵宾票"))return;
+  bump(0,30);
+  openOverlay("🎇 打铁花 · 非遗绝技",
+    '<div class="boat-scene" style="background:linear-gradient(180deg,#0a0414,#2a0a1e 60%,#1a0a08)"><canvas id="fxCanvas"></canvas>'
+    +'<div style="position:absolute;left:8%;bottom:12%;z-index:2">'+personSVG({h:110,robe:"#8a2c10",trim:"#ffd23d"})+'</div>'
+    +'<div style="position:absolute;right:8%;bottom:12%;z-index:2">'+personSVG({h:110,robe:"#5e2c10",trim:"#ffd23d"})+'</div>'
+    +'<div class="ov-caption">老师傅抡起花棒，1600℃ 铁水泼向夜空——<br>🎇 漫天金雨，火树银花！这就是打铁花！</div></div>');
+  startParticles("iron");
+  sfx("gong");sfx("crackle");
+}
+function tangKing(){
+  if(!spend(160,"VIP · 《唐王东征》贵宾票"))return;
+  bump(0,34);
+  var soldiers="";
+  for(var i=0;i<5;i++)soldiers+=personSVG({h:96,robe:i===2?"#ffd23d":"#8a2c2c",trim:"#c93a2e",hat:true,item:i===2?"scroll":null});
+  openOverlay("⚔️ 《唐王东征》实景演出",
+    '<div class="boat-scene" style="background:linear-gradient(180deg,#1a0a2e,#4a1428 55%,#2a1408)"><canvas id="fxCanvas"></canvas>'
+    +'<div style="position:absolute;left:0;right:0;bottom:24%;display:flex;justify-content:center;gap:2px;z-index:2;animation:charge 2.2s ease-in-out infinite alternate">'+soldiers+'</div>'
+    +'<div style="position:absolute;left:6%;top:12%;font-size:54px">🚩</div><div style="position:absolute;right:6%;top:12%;font-size:54px">🚩</div>'
+    +'<div class="ov-caption">「朕率大唐铁骑，东征高句丽！」<br>战鼓擂动、旌旗蔽空，唐王亲征的气势扑面而来 ⚔️</div></div>'
+    +'<style>@keyframes charge{to{transform:translateX(26px) translateY(-5px)}}</style>');
+  startParticles("embers");sfx("gong");sfx("drum");
+  setTimeout(function(){sfx("drum")},600);setTimeout(function(){sfx("drum")},1200);
+}
+function neonDance(){
+  if(!spend(80,"VIP · 《霓裳羽衣舞》茶座票"))return;
+  bump(0,22);
+  var dancers="";
+  [["#ff5d8f","#c93a6e"],["#ffb3c9","#ff5d8f"],["#37c8b4","#1d6b6b"]].forEach(function(c){
+    dancers+='<span style="display:inline-block;animation:danceSway 2.4s ease-in-out infinite alternate">'
+      +personSVG({h:118,female:true,robe:c[0],skirt:c[1],trim:"#ffe9a8"})+'</span>';});
+  openOverlay("💃 《霓裳羽衣舞》",
+    '<div class="boat-scene" style="background:linear-gradient(180deg,#2a0a33,#571f4a 60%,#2a1020)"><canvas id="fxCanvas"></canvas>'
+    +'<div style="position:absolute;left:0;right:0;bottom:26%;text-align:center;z-index:2">'+dancers+'</div>'
+    +'<div class="ov-caption">羽衣飘飘，仙乐缭绕——<br>一曲霓裳，梦回盛唐 💃</div></div>'
+    +'<style>@keyframes danceSway{to{transform:translateY(-14px) rotate(3deg)}}</style>');
+  startParticles("petals");sfx("win");
+}
+function fireworksShow(title,caption){
+  openOverlay(title,'<div class="boat-scene" style="background:linear-gradient(180deg,#0a0414,#241038 70%,#3a1450)"><canvas id="fxCanvas"></canvas>'
+    +'<div class="ov-caption">'+caption+'</div></div>');
+  startParticles("fireworks");sfx("gong");sfx("crackle");
+}
+
+/* ================= 大众演出 ================= */
+var SHOWS=[["🤹 广场杂技","顶缸、转碟、空竹，老师傅的手艺绝了"],
+ ["🎭 评剧折子戏","唐山是评剧故乡，《花为媒》唱段走起"],
+ ["🔥 篝火晚会","围着篝火跳舞，唐装 NPC 拉你一起转圈"],
+ ["🦁 舞狮巡游","金狮踩着鼓点穿过灯笼天街"]];
+var showStartAt=Date.now()+45000,showIdx=0,showTimer=null;
+function panelShow(){
+  return '<h2>🎭 大众演出 · 盛唐广场</h2><div class="sub">免费看！广场演出轮番上演，下一场倒计时结束就能开演。</div>'
+  +'<div class="stage"><div class="q" id="showName">下一场：'+SHOWS[showIdx][0]+'</div>'
+  +'<div class="countdown" id="showClock">⏳ 开演倒计时 …</div>'
+  +'<p style="color:var(--dim);font-size:13.5px;line-height:1.7">'+SHOWS[showIdx][1]+'</p>'
+  +'<button class="big-act" id="showBtn" onclick="watchShow()" disabled style="opacity:.45">等开演…</button>'
+  +'<div class="msg">等不及？花 8 两请班主提前开演：<button class="buy ghost" style="width:auto;padding:7px 16px" onclick="rushShow()">8 两 · 催场</button></div>'
+  +'</div>';
+}
+function tickShowClock(){
+  clearInterval(showTimer);
+  var upd=function(){
+    var el=$("showClock"),btn=$("showBtn");
+    if(!el){clearInterval(showTimer);return;}
+    var left=Math.max(0,Math.round((showStartAt-Date.now())/1000));
+    if(left>0){el.textContent="⏳ 开演倒计时 "+left+" 秒 · 先去逛逛别的摊位吧";}
+    else{el.textContent="🎉 开演啦！班主敲锣喊你入座！";
+      if(btn){btn.disabled=false;btn.style.opacity=1;btn.textContent="免费入座看演出";}
+      sfx("gong");}
+  };
+  upd();showTimer=setInterval(upd,1000);
+}
+function rushShow(){
+  if(!spend(8,"大众演出 · 催场"))return;
+  showStartAt=Date.now();tickShowClock();toast("🥁 班主收了银子，锣鼓敲起来啦！");
+}
+function watchShow(){
+  bump(0,14);sfx("gong");sfx("drum");
+  var show=SHOWS[showIdx];
+  var performers="";
+  [["#c93a2e",false],["#37c8b4",true],["#ffb03d",false],["#ff5d8f",true]].forEach(function(c,i){
+    performers+='<span style="display:inline-block;animation:danceSway '+(1.6+i*.3)+'s ease-in-out infinite alternate">'
+      +personSVG({h:104,robe:c[0],female:c[1],skirt:"#7a2c4a",trim:"#ffe9a8",item:i%2?"fan":"lantern"})+'</span>';});
+  openOverlay(show[0],
+    '<div class="boat-scene" style="background:linear-gradient(180deg,#1c0a33,#4a1c3e 60%,#2a1408)"><canvas id="fxCanvas"></canvas>'
+    +'<div style="position:absolute;left:0;right:0;bottom:26%;text-align:center;z-index:2">'+performers+'</div>'
+    +'<div class="ov-caption">'+show[1]+'<br>👏 观众掌声雷动，心情 +14！</div></div>'
+    +'<style>@keyframes danceSway{to{transform:translateY(-16px) rotate(-3deg)}}</style>');
+  startParticles("confetti");
+  showIdx=(showIdx+1)%SHOWS.length;showStartAt=Date.now()+90000;
+}
+
+/* ================= 晒谷场 ================= */
+var grainState=null;
+function panelGrain(){
+  return '<h2>🌾 晒谷场 · 柿子树下</h2><div class="sub">老农伯的谷子要翻晒均匀。点谷堆帮忙翻谷，翻满 15 下发工钱 20 两，手快还有奖金。</div>'
+  +'<div class="stage"><div style="display:flex;justify-content:center;align-items:flex-end;gap:8px">'
+  +personSVG({h:96,robe:"#6e5a2a",trim:"#e8a13a",item:"rake"})
+  +'<div class="grain-piles">'
+  +'<button class="grain-pile" onclick="flipGrain(this)">🌾</button>'
+  +'<button class="grain-pile" onclick="flipGrain(this)">🌾</button>'
+  +'<button class="grain-pile" onclick="flipGrain(this)">🌾</button>'
+  +'</div></div>'
+  +'<div class="bar-wrap"><div class="bar-zone goldz" id="grainBar" style="left:0;width:0%"></div></div>'
+  +'<div class="msg" id="grainMsg">点谷堆开始翻谷（0/15）</div></div>';
+}
+function flipGrain(btn){
+  if(!grainState||grainState.done)grainState={n:0,start:Date.now(),done:false};
+  grainState.n++;sfx("pop");
+  btn.textContent=pick(["🌾","✨","🌾","☀️"]);
+  var bar=$("grainBar");if(bar)bar.style.width=(grainState.n/15*100)+"%";
+  var msg=$("grainMsg");
+  if(grainState.n>=15){
+    grainState.done=true;
+    var secs=(Date.now()-grainState.start)/1000,bonus=secs<8?10:(secs<13?5:0);
+    addAff("nongfu");sfx("win");earn(20+bonus,"晒谷工钱");bump(-4,6);
+    if(msg)msg.innerHTML="👴 老农伯竖起大拇指：「好后生！工钱 20 两"+(bonus?"，手脚麻利再奖 "+bonus+" 两":"")+"！」"
+      +'<br><button class="buy" style="width:auto;margin-top:8px;padding:9px 22px" onclick="grainState=null;goTab(\'grain\')">再翻一茬</button>';
+  }else if(msg){
+    msg.textContent=pick(["翻得匀！","谷粒在太阳下闪金光 ✨","老农伯点头：就是这样！","簸箕扬起，糠皮飞走啦"])+"（"+grainState.n+"/15）";
+  }
+}
+
+/* ================= 账本 ================= */
+function panelLedger(){
+  var rows=S.ledger.length?S.ledger.map(function(r){
+    return '<div class="row"><span>'+r.t+'</span><span class="'+(r.n>0?"plus":"minus")+'">'+(r.n>0?"+":"")+r.n+' 两</span></div>';
+  }).join(""):'<div class="row"><span>还没有流水，去逛逛吧</span></div>';
+  var next=TITLES.filter(function(t){return t[0]>S.spent})[0];
+  return '<h2>🧾 银两账本</h2><div class="sub">余额 <b style="color:#ffd23d">'+S.silver+' 两</b> · 累计赚 '+S.earned+' 两 · 累计花 '+S.spent+' 两 · 称号「'+curTitle()+'」'
+   +(next?' · 再花 '+(next[0]-S.spent)+' 两晋升「'+next[1]+'」':' · 已是最高称号！')+'</div>'
+   +'<div class="ledger">'+rows+'</div>'
+   +'<div class="msg"><button class="buy ghost" style="width:auto;padding:9px 22px" onclick="resetGame()">重新开局（清档）</button></div>';
+}
+function resetGame(){
+  S={silver:60,sat:55,mood:60,spent:0,earned:0,aff:{},ledger:[],sound:S.sound,koi:0,photo:0};
+  save();renderHUD(true);goTab("home");toast("🏮 新的一夜开始啦，入园赠银 60 两");
+}
+
+/* ================= 演出粒子引擎 ================= */
+var fxRAF=null;
+function openOverlay(title,html){
+  $("ovTitle").textContent=title;
+  $("ovBody").innerHTML=html;
+  $("overlay").classList.add("open");
+}
+function closeOverlay(){
+  $("overlay").classList.remove("open");
+  $("ovBody").innerHTML="";
+  cancelAnimationFrame(fxRAF);fxRAF=null;
+  if(curTab==="show")tickShowClock();
+}
+$("ovClose").addEventListener("click",closeOverlay);
+function startParticles(kind){
+  var cv=document.getElementById("fxCanvas");if(!cv)return;
+  var ctx=cv.getContext("2d");
+  function size(){cv.width=cv.clientWidth*devicePixelRatio;cv.height=cv.clientHeight*devicePixelRatio;}
+  size();
+  var W=cv.width,H=cv.height,parts=[],t=0;
+  var cols={iron:["#ffd23d","#ffb03d","#fff3d6","#ff8a3d"],
+    fireworks:["#ff5d8f","#ffd23d","#37c8b4","#ff8a5e","#b388ff"],
+    embers:["#ffb03d","#ff8a3d","#ffd23d"],
+    petals:["#ffb3c9","#ff8fb3","#fff3d6"],
+    confetti:["#ff5d8f","#ffd23d","#37c8b4","#ff8a5e"]}[kind];
+  function spawn(){
+    if(kind==="iron"){
+      var side=Math.random()<.5?W*.1:W*.9;
+      parts.push({x:side,y:H*.82,vx:(W/2-side)/rnd(38,60)+rnd(-3,3)*devicePixelRatio,
+        vy:-rnd(9,15)*devicePixelRatio,g:.32*devicePixelRatio,life:rnd(50,95),c:pick(cols),r:rnd(1.4,3.2)*devicePixelRatio});
+    }else if(kind==="fireworks"){
+      if(t%26===0){var cx=rnd(W*.15,W*.85),cy=rnd(H*.14,H*.45),c=pick(cols);
+        for(var i=0;i<70;i++){var a=Math.random()*Math.PI*2,sp=rnd(1.5,6.5)*devicePixelRatio;
+          parts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,g:.05*devicePixelRatio,life:rnd(45,85),c:c,r:rnd(1.4,2.8)*devicePixelRatio});}}
+    }else{
+      parts.push({x:rnd(0,W),y:-10,vx:rnd(-1,1)*devicePixelRatio,vy:rnd(.8,2.4)*devicePixelRatio,
+        g:kind==="embers"?-.012*devicePixelRatio:.015*devicePixelRatio,
+        life:rnd(120,240),c:pick(cols),r:rnd(2,4.6)*devicePixelRatio,rot:rnd(0,6)});
+      if(kind==="embers"){var p=parts[parts.length-1];p.y=H+10;p.vy=-rnd(1,3)*devicePixelRatio;}
+    }
+  }
+  function frame(){
+    if(!document.body.contains(cv))return;
+    t++;ctx.clearRect(0,0,W,H);
+    var n=kind==="iron"?9:(kind==="fireworks"?1:3);
+    for(var i=0;i<n;i++)spawn();
+    parts=parts.filter(function(p){return p.life>0&&p.y<H+30});
+    parts.forEach(function(p){
+      p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.life--;
+      if(kind==="iron")p.vx*=.995;
+      ctx.globalAlpha=Math.max(0,Math.min(1,p.life/40));
+      ctx.fillStyle=p.c;ctx.shadowColor=p.c;ctx.shadowBlur=kind==="petals"||kind==="confetti"?0:9*devicePixelRatio;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+    });
+    ctx.globalAlpha=1;ctx.shadowBlur=0;
+    fxRAF=requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+/* ================= 启动 ================= */
+mountScene();
+renderNav();
+renderHUD(false);
+$("soundBtn").textContent=S.sound?"🔊":"🔇";
+goTab("home");
+setTimeout(function(){
+  var sc=$("streetScroll");
+  sc.scrollTo({left:sc.scrollWidth*.32,behavior:"smooth"});
+},500);
+setTimeout(function(){toast("🏮 欢迎来到河头老街！入园赠银 "+S.silver+" 两，先找 NPC 赚银子吧")},700);
+</script>
+</body>
+</html>
