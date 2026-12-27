@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>捏捏小游戏</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --bg1:#fff3ec; --bg2:#ffe3ee; --bg3:#e6f4ff;
+    --ink:#5b3a44; --ink-soft:#9a7280;
+    --card:rgba(255,255,255,.72); --card-line:rgba(255,255,255,.9);
+    --accent:#ff7d9c; --accent-deep:#f2547d;
+    --shadow:rgba(190,110,130,.28);
+    /* skin vars (JS swaps these) */
+    --c1:#ffd9e2; --c2:#ffb3c6; --c3:#ff8fab; --blush:#ff8fab; --leaf:#7ed6a5;
+    --ease-back:cubic-bezier(.175,.885,.32,1.275);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg1:#2a2030; --bg2:#37222f; --bg3:#1f2a3a;
+      --ink:#ffe9ef; --ink-soft:#c9a3b0;
+      --card:rgba(58,42,56,.72); --card-line:rgba(255,255,255,.14);
+      --shadow:rgba(0,0,0,.45);
+    }
+  }
+  html,body{ height:100%; }
+  body{
+    margin:0; color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    overflow:hidden;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  /* ambient layer: slowly breathing gradient + drifting bubbles */
+  .ambient{
+    position:fixed; inset:-20%;
+    background:
+      radial-gradient(55% 45% at 22% 18%, var(--bg3), transparent 70%),
+      radial-gradient(60% 50% at 82% 12%, var(--bg2), transparent 70%),
+      linear-gradient(160deg, var(--bg1), var(--bg2) 55%, var(--bg3));
+    animation:breathe 9s ease-in-out infinite alternate;
+    z-index:0;
+  }
+  @keyframes breathe{ from{ transform:scale(1) rotate(0deg);} to{ transform:scale(1.07) rotate(1.2deg);} }
+  .bubble{
+    position:fixed; border-radius:50%; z-index:0; pointer-events:none;
+    background:radial-gradient(circle at 32% 30%, rgba(255,255,255,.85), rgba(255,255,255,.12) 62%);
+    animation:floatUp linear infinite;
+  }
+  @keyframes floatUp{
+    from{ transform:translateY(12vh) translateX(0); opacity:0; }
+    12%{ opacity:.75; } 88%{ opacity:.6; }
+    to{ transform:translateY(-112vh) translateX(4vw); opacity:0; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .ambient,.bubble{ animation:none; }
+  }
+
+  .app{
+    position:relative; z-index:1; max-width:560px; margin:0 auto;
+    height:calc(100dvh - max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    display:flex; flex-direction:column; padding:14px 18px 12px;
+  }
+
+  /* header */
+  header{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
+  h1{
+    margin:0; font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif; font-weight:400;
+    font-size:clamp(28px,8vw,38px); letter-spacing:.04em; line-height:1.1;
+    animation:dropIn .45s var(--ease-back) both;
+  }
+  h1 .dot{ color:var(--accent-deep); }
+  .subtitle{ margin:3px 0 0; font-size:13px; color:var(--ink-soft); animation:dropIn .45s .06s var(--ease-back) both; }
+  @keyframes dropIn{ from{ opacity:0; transform:translateY(-14px) scale(.96);} to{ opacity:1; transform:none;} }
+  .count-card{
+    text-align:center; background:var(--card); border:1.5px solid var(--card-line);
+    border-radius:18px; padding:7px 16px 8px; backdrop-filter:blur(8px);
+    box-shadow:0 8px 22px var(--shadow); min-width:96px;
+    animation:dropIn .45s .1s var(--ease-back) both;
+  }
+  .count-num{ font-family:"ZCOOL KuaiLe",sans-serif; font-size:30px; line-height:1; color:var(--accent-deep); display:inline-block; }
+  .count-num.pop{ animation:numPop .28s var(--ease-back); }
+  @keyframes numPop{ 40%{ transform:scale(1.28) rotate(-3deg);} }
+  .count-label{ font-size:11px; color:var(--ink-soft); margin-top:2px; letter-spacing:.14em; }
+
+  /* stage */
+  .stage{
+    position:relative; flex:1; min-height:0;
+    display:flex; align-items:center; justify-content:center;
+    touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+    cursor:pointer; outline:none;
+  }
+  .stage:focus-visible .blob-wrap{ filter:drop-shadow(0 0 0 3px var(--accent)); }
+  .combo{
+    position:absolute; top:6px; left:50%; transform:translateX(-50%) scale(.6) rotate(-4deg);
+    font-family:"ZCOOL KuaiLe",sans-serif; font-size:24px; color:#fff;
+    background:linear-gradient(135deg,#ffb35c,#ff7d9c); padding:3px 18px 5px; border-radius:999px;
+    box-shadow:0 8px 20px rgba(242,84,125,.4); opacity:0; pointer-events:none; white-space:nowrap;
+    transition:opacity .18s ease-out, transform .24s var(--ease-back); z-index:5;
+  }
+  .combo.show{ opacity:1; transform:translateX(-50%) scale(1) rotate(-3deg); }
+  .combo .combo-bar{ position:absolute; left:14px; right:14px; bottom:4px; height:3px; border-radius:3px; background:rgba(255,255,255,.45); overflow:hidden; }
+  .combo .combo-bar i{ display:block; height:100%; background:#fff; border-radius:3px; transform-origin:left; }
+
+  .toast{
+    position:absolute; top:52px; left:50%; transform:translateX(-50%) translateY(-8px) scale(.85);
+    background:var(--card); border:1.5px solid var(--card-line); backdrop-filter:blur(8px);
+    color:var(--ink); font-size:14.5px; font-weight:600; padding:8px 18px; border-radius:999px;
+    box-shadow:0 10px 26px var(--shadow); opacity:0; pointer-events:none; white-space:nowrap; z-index:6;
+    transition:opacity .2s ease-out, transform .3s var(--ease-back);
+    max-width:92vw; text-overflow:ellipsis; overflow:hidden;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0) scale(1); }
+
+  .blob-scene{ position:relative; width:min(74vw,340px); aspect-ratio:1; pointer-events:none; }
+  .blob-shadow{
+    position:absolute; left:50%; bottom:2%; width:68%; height:9%;
+    transform:translateX(-50%); border-radius:50%;
+    background:radial-gradient(ellipse at center, var(--shadow), transparent 68%);
+  }
+  .blob-wrap{ position:absolute; inset:0; will-change:transform; transform-origin:50% 62%; }
+  .blob-wrap svg{ width:100%; height:100%; display:block; overflow:visible; }
+  .dent{
+    position:absolute; width:34%; aspect-ratio:1; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle, rgba(120,40,70,.20), rgba(120,40,70,0) 65%);
+    transform:translate(-50%,-50%); opacity:0; z-index:3;
+  }
+  .hint{
+    position:absolute; bottom:2px; left:50%; transform:translateX(-50%);
+    font-size:13.5px; color:var(--ink-soft); white-space:nowrap; pointer-events:none;
+    transition:opacity .5s ease; animation:hintBob 2.2s ease-in-out infinite;
+  }
+  @keyframes hintBob{ 50%{ transform:translateX(-50%) translateY(-4px);} }
+  .hint.gone{ opacity:0; animation:none; }
+
+  .particle{
+    position:absolute; pointer-events:none; z-index:4; will-change:transform,opacity;
+    font-size:20px; line-height:1; transform:translate(-50%,-50%);
+  }
+  .particle svg{ display:block; }
+
+  /* progress */
+  .progress-card{
+    background:var(--card); border:1.5px solid var(--card-line); border-radius:18px;
+    padding:11px 16px 13px; backdrop-filter:blur(8px); box-shadow:0 8px 22px var(--shadow);
+    animation:riseIn .45s .16s var(--ease-back) both;
+  }
+  @keyframes riseIn{ from{ opacity:0; transform:translateY(16px);} to{ opacity:1; transform:none;} }
+  .progress-head{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:13px; }
+  .progress-head b{ font-size:14.5px; }
+  .progress-head span{ color:var(--ink-soft); white-space:nowrap; }
+  .progress-head .relief{ color:var(--accent-deep); font-weight:700; }
+  .track{ margin-top:8px; height:14px; border-radius:999px; background:rgba(160,110,130,.18); overflow:hidden; position:relative; }
+  .fill{
+    height:100%; width:0%; border-radius:999px; position:relative;
+    background:linear-gradient(90deg,#ffb35c,var(--accent),var(--accent-deep));
+    transition:width .35s var(--ease-back);
+  }
+  .fill::after{
+    content:""; position:absolute; inset:2px 4px auto; height:4px; border-radius:4px;
+    background:rgba(255,255,255,.55);
+  }
+
+  /* controls */
+  .controls{ display:flex; gap:9px; margin-top:12px; animation:riseIn .45s .22s var(--ease-back) both; }
+  .controls button{
+    flex:1; min-height:48px; border:1.5px solid var(--card-line); border-radius:16px;
+    background:var(--card); backdrop-filter:blur(8px); color:var(--ink);
+    font-family:inherit; font-size:14px; font-weight:600; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    padding:6px 2px; box-shadow:0 6px 16px var(--shadow);
+    transition:transform .15s var(--ease-back), background .2s;
+  }
+  .controls button small{ font-size:11px; font-weight:500; color:var(--ink-soft); }
+  .controls button:active{ transform:scale(.93); }
+  .controls button.on{ background:linear-gradient(150deg,#ffd9e2,#ffb3c6); color:#8a2c47; }
+  .controls button.on small{ color:#b85a76; }
+  @media (prefers-color-scheme: dark){
+    .controls button.on{ background:linear-gradient(150deg,#6d3a4e,#8a4258); color:#ffe9ef; }
+    .controls button.on small{ color:#eec3cf; }
+  }
+  .swatch{ width:16px; height:16px; border-radius:50%; background:radial-gradient(circle at 32% 30%, var(--c1), var(--c3)); box-shadow:inset 0 -2px 4px rgba(0,0,0,.12); }
+</style>
+</head>
+<body>
+<div class="ambient" aria-hidden="true"></div>
+
+<div class="app">
+  <header>
+    <div>
+      <h1>捏捏<span class="dot">·</span>解压</h1>
+      <p class="subtitle" id="titleLine">新手捏捏手，今天也要软乎乎</p>
+    </div>
+    <div class="count-card" aria-label="捏压次数">
+      <span class="count-num" id="countNum">0</span>
+      <div class="count-label">已 捏 次 数</div>
+    </div>
+  </header>
+
+  <main class="stage" id="stage" role="button" tabindex="0"
+        aria-label="捏捏。按住或拖拽揉捏它，松手看它弹回来。也可以按空格键捏。">
+    <div class="combo" id="combo"><span id="comboText">连击 ×2</span><span class="combo-bar"><i id="comboBar"></i></span></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="blob-scene" id="scene">
+      <div class="blob-shadow" id="blobShadow"></div>
+      <div class="blob-wrap" id="blobWrap">
+        <svg viewBox="0 0 300 300" aria-hidden="true">
+          <defs>
+            <radialGradient id="bodyGrad" cx="38%" cy="30%" r="85%">
+              <stop offset="0%"  style="stop-color:var(--c1)"/>
+              <stop offset="55%" style="stop-color:var(--c2)"/>
+              <stop offset="100%" style="stop-color:var(--c3)"/>
+            </radialGradient>
+          </defs>
+          <!-- sprout -->
+          <g id="sprout">
+            <path d="M150 44 C150 32 152 24 158 16" fill="none" stroke="var(--leaf)" stroke-width="6" stroke-linecap="round"/>
+            <path d="M158 18 C146 2 126 2 118 10 C126 24 146 28 158 18Z" fill="var(--leaf)"/>
+            <path d="M160 16 C168 -2 188 -4 198 4 C192 20 172 26 160 16Z" fill="var(--leaf)" opacity=".75"/>
+          </g>
+          <!-- feet -->
+          <ellipse cx="98" cy="272" rx="30" ry="14" style="fill:var(--c3)"/>
+          <ellipse cx="202" cy="272" rx="30" ry="14" style="fill:var(--c3)"/>
+          <!-- body -->
+          <path d="M150 38 C222 38 268 96 268 164 C268 232 218 274 150 274 C82 274 32 232 32 164 C32 96 78 38 150 38Z" fill="url(#bodyGrad)"/>
+          <!-- glossy highlight -->
+          <ellipse cx="102" cy="96" rx="42" ry="26" fill="#fff" opacity=".5" transform="rotate(-24 102 96)"/>
+          <circle cx="212" cy="76" r="9" fill="#fff" opacity=".45"/>
+          <!-- tiny arms -->
+          <ellipse id="armL" cx="40" cy="196" rx="17" ry="24" style="fill:var(--c2)" transform="rotate(24 40 196)"/>
+          <ellipse id="armR" cx="260" cy="196" rx="17" ry="24" style="fill:var(--c2)" transform="rotate(-24 260 196)"/>
+          <!-- blush -->
+          <g id="blush" opacity=".55">
+            <ellipse cx="82" cy="184" rx="21" ry="12" style="fill:var(--blush)"/>
+            <ellipse cx="218" cy="184" rx="21" ry="12" style="fill:var(--blush)"/>
+          </g>
+          <!-- face: normal -->
+          <g id="faceNormal" stroke="#5b3a44" stroke-width="6" stroke-linecap="round" fill="none">
+            <path d="M104 158 q10 -12 20 0"/>
+            <path d="M176 158 q10 -12 20 0"/>
+            <path d="M136 186 q14 13 28 0"/>
+          </g>
+          <!-- face: squeezed -->
+          <g id="faceSqueeze" stroke="#5b3a44" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none" style="display:none">
+            <path d="M100 146 l22 12 l-22 12"/>
+            <path d="M200 146 l-22 12 l22 12"/>
+            <ellipse cx="150" cy="192" rx="11" ry="14" fill="#8a4258" stroke="none"/>
+            <ellipse cx="150" cy="198" rx="6.5" ry="5" fill="#ff9db4" stroke="none"/>
+          </g>
+          <!-- face: happy -->
+          <g id="faceHappy" stroke="#5b3a44" stroke-width="6" stroke-linecap="round" fill="none" style="display:none">
+            <path d="M100 162 q14 -18 28 0"/>
+            <path d="M172 162 q14 -18 28 0"/>
+            <path d="M128 184 q22 24 44 0 q-6 20 -22 20 q-16 0 -22 -20Z" fill="#8a4258" stroke="none"/>
+            <path d="M138 198 q12 8 24 0 q-4 8 -12 8 q-8 0 -12 -8Z" fill="#ff9db4" stroke="none"/>
+          </g>
+        </svg>
+      </div>
+      <div class="dent" id="dent"></div>
+    </div>
+    <p class="hint" id="hint">按住揉一揉，松手看它弹回来</p>
+  </main>
+
+  <section class="progress-card" aria-label="解压进度">
+    <div class="progress-head">
+      <b id="milestoneText">捏满 50 次解锁「葡萄软糖」</b>
+      <span>解压值 <span class="relief" id="reliefNum">0</span></span>
+    </div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+  </section>
+
+  <nav class="controls">
+    <button id="skinBtn" type="button"><span class="swatch" aria-hidden="true"></span><span id="skinName">草莓奶冻</span></button>
+    <button id="soundBtn" type="button" aria-pressed="false">音效<small id="soundState">已关闭</small></button>
+    <button id="vibeBtn" type="button" class="on" aria-pressed="true">震动<small id="vibeState">已开启</small></button>
+    <button id="resetBtn" type="button">重置<small>从头捏起</small></button>
+  </nav>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var stage=$("stage"), scene=$("scene"), wrap=$("blobWrap"), shadow=$("blobShadow"),
+      dent=$("dent"), hint=$("hint"), toastEl=$("toast"),
+      countNum=$("countNum"), reliefNum=$("reliefNum"), fill=$("fill"),
+      milestoneText=$("milestoneText"), titleLine=$("titleLine"),
+      comboEl=$("combo"), comboText=$("comboText"), comboBar=$("comboBar"),
+      faces={ normal:$("faceNormal"), squeeze:$("faceSqueeze"), happy:$("faceHappy") },
+      blush=$("blush");
+
+  var SKINS=[
+    { name:"草莓奶冻", unlock:0,   c1:"#ffe3ea", c2:"#ffb3c6", c3:"#ff8fab", blush:"#ff8fab", leaf:"#7ed6a5" },
+    { name:"奶油布丁", unlock:0,   c1:"#fff6dd", c2:"#ffe3a3", c3:"#ffc65c", blush:"#ffb35c", leaf:"#8fd694" },
+    { name:"薄荷团子", unlock:0,   c1:"#e2fbf0", c2:"#a9ecd2", c3:"#5fd3a5", blush:"#ffabbc", leaf:"#4db98a" },
+    { name:"葡萄软糖", unlock:50,  c1:"#f0e4ff", c2:"#cdb2f7", c3:"#a678e8", blush:"#ff9db4", leaf:"#7ed6a5" },
+    { name:"蓝莓苏打", unlock:100, c1:"#e0f2ff", c2:"#a5d8ff", c3:"#5eb1ef", blush:"#ffabbc", leaf:"#6fd3c9" },
+    { name:"柠檬金团", unlock:200, c1:"#fffbe0", c2:"#ffe873", c3:"#f5b921", blush:"#ff9e6e", leaf:"#9ccc3c" },
+    { name:"樱花大福", unlock:350, c1:"#fff0f6", c2:"#ffc2d9", c3:"#f783ac", blush:"#f06595", leaf:"#a9d68f" }
+  ];
+  var GOLD={ c1:"#fff8db", c2:"#ffd94d", c3:"#f0a500", blush:"#ff9e6e", leaf:"#ffe873" };
+  var MILESTONES=[50,100,200,350];
+  var TITLES=[
+    [0,"新手捏捏手，今天也要软乎乎"],[30,"渐入佳境，手感越来越好"],
+    [50,"捏捏小能手，压力退散"],[100,"解压达人，捏捏超爱你"],
+    [200,"捏捏宗师，心如止水"],[350,"传说级捏捏手，无欲无求"]
+  ];
+  var SQUEEZE_WORDS=["软乎乎！","好解压～","捏捏超开心","压力 -1","弹弹弹！","再来一下嘛","手感绝了","烦恼捏没了"];
+
+  var count=0, relief=0, combo=0, lastPressAt=0, comboDeadline=0;
+  var skinIdx=0, soundOn=false, vibeOn=true;
+  var golden=false, goldenLeft=0, nextGolden=14+Math.floor(Math.random()*16);
+  var happyUntil=0, toastTimer=0;
+
+  /* ---------- ambient bubbles ---------- */
+  for(var i=0;i<10;i++){
+    var b=document.createElement("div"); b.className="bubble";
+    var s=14+Math.random()*46;
+    b.style.width=b.style.height=s+"px";
+    b.style.left=(Math.random()*94)+"vw"; b.style.top="104vh";
+    b.style.animationDuration=(13+Math.random()*16)+"s";
+    b.style.animationDelay=(-Math.random()*20)+"s";
+    document.body.appendChild(b);
+  }
+
+  /* ---------- skin ---------- */
+  function applyColors(c){
+    var r=document.documentElement.style;
+    r.setProperty("--c1",c.c1); r.setProperty("--c2",c.c2);
+    r.setProperty("--c3",c.c3); r.setProperty("--blush",c.blush);
+    r.setProperty("--leaf",c.leaf);
+  }
+  function applySkin(idx, announce){
+    skinIdx=idx;
+    if(!golden) applyColors(SKINS[idx]);
+    $("skinName").textContent=SKINS[idx].name;
+    if(announce) toast("换上了「"+SKINS[idx].name+"」");
+  }
+  $("skinBtn").addEventListener("click",function(){
+    var unlocked=SKINS.filter(function(s){return count>=s.unlock;});
+    var pos=unlocked.indexOf(SKINS[skinIdx]);
+    var next=unlocked[(pos+1)%unlocked.length];
+    applySkin(SKINS.indexOf(next), true);
+    popSound(520, .06, "sine");
+    burst(6, null);
+    if(unlocked.length<SKINS.length && Math.random()<.5){
+      var locked=SKINS.filter(function(s){return count<s.unlock;})[0];
+      setTimeout(function(){ toast("捏满 "+locked.unlock+" 次还能解锁「"+locked.name+"」"); }, 1600);
+    }
+  });
+
+  /* ---------- toast ---------- */
+  function toast(msg, ms){
+    toastEl.textContent=msg; toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){ toastEl.classList.remove("show"); }, ms||1900);
+  }
+
+  /* ---------- sound (Web Audio synth, off by default) ---------- */
+  var actx=null;
+  function ensureAudio(){
+    if(!actx){ var AC=window.AudioContext||window.webkitAudioContext; if(AC) actx=new AC(); }
+    if(actx && actx.state==="suspended") actx.resume();
+  }
+  function popSound(freq, dur, type){
+    if(!soundOn) return; ensureAudio(); if(!actx) return;
+    var t=actx.currentTime, o=actx.createOscillator(), g=actx.createGain();
+    o.type=type||"sine";
+    o.frequency.setValueAtTime(freq, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(60,freq*.45), t+dur);
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.exponentialRampToValueAtTime(.22,t+.012);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+dur+.02);
+  }
+  function boing(){
+    if(!soundOn) return; ensureAudio(); if(!actx) return;
+    var t=actx.currentTime, o=actx.createOscillator(), g=actx.createGain();
+    o.type="triangle";
+    o.frequency.setValueAtTime(180+Math.min(combo,12)*22, t);
+    o.frequency.exponentialRampToValueAtTime(520+Math.min(combo,12)*30, t+.09);
+    o.frequency.exponentialRampToValueAtTime(240, t+.22);
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.exponentialRampToValueAtTime(.16,t+.015);
+    g.gain.exponentialRampToValueAtTime(.0001,t+.24);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+.26);
+  }
+  function fanfare(){ [523,659,784,1047].forEach(function(f,i){ setTimeout(function(){ popSound(f,.22,"triangle"); }, i*95); }); }
+
+  $("soundBtn").addEventListener("click",function(){
+    soundOn=!soundOn;
+    this.classList.toggle("on",soundOn);
+    this.setAttribute("aria-pressed",soundOn);
+    $("soundState").textContent=soundOn?"已开启":"已关闭";
+    if(soundOn){ ensureAudio(); popSound(660,.12,"sine"); }
+    toast(soundOn?"音效开啦，捏出声来":"音效关啦，安静捏捏");
+  });
+  $("vibeBtn").addEventListener("click",function(){
+    vibeOn=!vibeOn;
+    this.classList.toggle("on",vibeOn);
+    this.setAttribute("aria-pressed",vibeOn);
+    $("vibeState").textContent=vibeOn?"已开启":"已关闭";
+    if(vibeOn && navigator.vibrate) navigator.vibrate(18);
+    toast(vibeOn?"震动开啦":"震动关啦");
+  });
+  function buzz(ms){ if(vibeOn && navigator.vibrate){ try{ navigator.vibrate(ms); }catch(e){} } }
+
+  $("resetBtn").addEventListener("click",function(){
+    count=0; relief=0; combo=0; golden=false; goldenLeft=0;
+    nextGolden=14+Math.floor(Math.random()*16);
+    applySkin(0,false); updateHUD(true);
+    hint.classList.remove("gone");
+    toast("重新开始，捏捏恢复出厂设置");
+  });
+
+  /* ---------- particles ---------- */
+  var HEART='<svg width="20" height="18" viewBox="0 0 20 18"><path d="M10 16.5C4 12 1 8.6 1 5.4 1 2.6 3 1 5.3 1 7.2 1 9 2.1 10 3.6 11 2.1 12.8 1 14.7 1 17 1 19 2.6 19 5.4c0 3.2-3 6.6-9 11.1Z" fill="COLOR"/></svg>';
+  var STAR='<svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 0l2.2 6.8L18 9l-6.8 2.2L9 18l-2.2-6.8L0 9l6.8-2.2Z" fill="COLOR"/></svg>';
+  var PCOLORS=["#ff8fab","#ffb35c","#ffd94d","#a5d8ff","#cdb2f7"];
+  var particles=[];
+  function spawnParticle(x,y,big){
+    if(particles.length>70) return;
+    var el=document.createElement("div"); el.className="particle";
+    var tpl=Math.random()<.55?HEART:STAR;
+    el.innerHTML=tpl.replace("COLOR", golden?"#f5b921":PCOLORS[Math.floor(Math.random()*PCOLORS.length)]);
+    var scale=(big?1.25:.75)+Math.random()*.6;
+    el.style.left=x+"px"; el.style.top=y+"px";
+    stage.appendChild(el);
+    particles.push({ el:el, x:x, y:y,
+      vx:(Math.random()-.5)*130, vy:-(70+Math.random()*130),
+      rot:(Math.random()-.5)*160, vr:(Math.random()-.5)*260,
+      life:0, ttl:.85+Math.random()*.5, scale:scale });
+  }
+  function burst(n, at){
+    var r=stage.getBoundingClientRect(), sr=scene.getBoundingClientRect();
+    var cx=at?at.x:(sr.left-r.left+sr.width/2), cy=at?at.y:(sr.top-r.top+sr.height*.42);
+    for(var i=0;i<n;i++) spawnParticle(cx+(Math.random()-.5)*90, cy+(Math.random()-.5)*50, n>10);
+  }
+  function stepParticles(dt){
+    for(var i=particles.length-1;i>=0;i--){
+      var p=particles[i]; p.life+=dt;
+      if(p.life>=p.ttl){ p.el.remove(); particles.splice(i,1); continue; }
+      p.vy+=190*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.rot+=p.vr*dt;
+      var k=p.life/p.ttl, pop=k<.18? (k/.18)*1.15 : 1.15-(k-.18)*.35;
+      p.el.style.transform="translate(-50%,-50%) translate("+p.x+"px,"+p.y+"px) rotate("+p.rot+"deg) scale("+(p.scale*pop)+")";
+      p.el.style.left="0px"; p.el.style.top="0px";
+      p.el.style.opacity=String(k<.6?1:1-(k-.6)/.4);
+    }
+  }
+
+  /* ---------- HUD ---------- */
+  function nextMilestone(){
+    for(var i=0;i<MILESTONES.length;i++) if(count<MILESTONES[i]) return MILESTONES[i];
+    return null;
+  }
+  function updateHUD(reset){
+    countNum.textContent=count;
+    if(!reset){ countNum.classList.remove("pop"); void countNum.offsetWidth; countNum.classList.add("pop"); }
+    reliefNum.textContent=relief;
+    var nm=nextMilestone(), prev=0;
+    MILESTONES.forEach(function(m){ if(count>=m) prev=m; });
+    if(nm){
+      var skin=SKINS.filter(function(s){return s.unlock===nm;})[0];
+      milestoneText.textContent="捏满 "+nm+" 次解锁「"+(skin?skin.name:"新皮肤")+"」· 还差 "+(nm-count)+" 次";
+      fill.style.width=Math.min(100,(count-prev)/(nm-prev)*100)+"%";
+    }else{
+      milestoneText.textContent="皮肤全解锁啦，你是捏捏宗师";
+      fill.style.width="100%";
+    }
+    var title=TITLES[0][1];
+    TITLES.forEach(function(t){ if(count>=t[0]) title=t[1]; });
+    titleLine.textContent=title;
+  }
+
+  /* ---------- squeeze logic ---------- */
+  function onSqueeze(at){
+    var now=performance.now();
+    combo=(now-lastPressAt<1250)? combo+1 : 1;
+    lastPressAt=now; comboDeadline=now+1250;
+    count++;
+    var gain=1+Math.floor(combo/6)+(golden?5:0);
+    relief+=gain;
+    if(count>=3) hint.classList.add("gone");
+
+    if(combo>=2){
+      comboText.textContent="连击 ×"+combo+(combo>=10?" 燃起来了！":combo>=5?" 手速惊人":"");
+      comboEl.classList.add("show");
+    }
+    burst(golden?9:(combo>=8?7:4), at);
+    popSound(340+Math.min(combo,14)*36, .13, "sine");
+    buzz(golden?[14,30,14]:12);
+
+    if(MILESTONES.indexOf(count)>=0){
+      var skin=SKINS.filter(function(s){return s.unlock===count;})[0];
+      happyUntil=now+1800;
+      burst(26,null); fanfare(); buzz([30,50,30,50,60]);
+      if(skin){ applySkin(SKINS.indexOf(skin),false);
+        toast("解锁新皮肤「"+skin.name+"」，已自动换上！", 2800); }
+      else toast("里程碑达成："+count+" 捏！", 2600);
+    } else if(golden){
+      goldenLeft--;
+      toast("黄金捏捏 +5 解压值（还剩 "+Math.max(goldenLeft,0)+" 下）", 1100);
+      if(goldenLeft<=0) endGolden();
+    } else if(count===nextGolden){
+      startGolden();
+    } else if(count%25===0){
+      toast(SQUEEZE_WORDS[Math.floor(Math.random()*SQUEEZE_WORDS.length)]+" 已捏 "+count+" 次");
+    }
+    updateHUD(false);
+  }
+  function startGolden(){
+    golden=true; goldenLeft=6;
+    applyColors(GOLD);
+    happyUntil=performance.now()+1600;
+    burst(22,null); fanfare(); buzz([20,40,20,40,20]);
+    toast("黄金捏捏出现啦！接下来 6 下解压值 +5", 2800);
+    nextGolden=count+22+Math.floor(Math.random()*26);
+  }
+  function endGolden(){
+    golden=false; applyColors(SKINS[skinIdx]);
+    toast("黄金时刻结束，捏捏变回来了");
+  }
+
+  /* ---------- spring physics (Playful: elastic overshoot) ---------- */
+  var deform=0, deformVel=0;          // 0 = round, 1 = fully squashed, <0 = overshoot
+  var axisAngle=-Math.PI/2;            // squash axis (direction from center to press)
+  var pressing=false, pressTarget=0, pressStart=0, dragVel=0, lastPointer=null;
+  var faceState="normal";
+
+  function setFace(name){
+    if(faceState===name) return; faceState=name;
+    faces.normal.style.display = name==="normal"?"":"none";
+    faces.squeeze.style.display= name==="squeeze"?"":"none";
+    faces.happy.style.display  = name==="happy"?"":"none";
+  }
+
+  var lastT=performance.now();
+  function frame(now){
+    var dt=Math.min(.033,(now-lastT)/1000); lastT=now;
+
+    // spring toward target; release = underdamped for 10-20% overshoot
+    var target=pressing?pressTarget:0;
+    var k=pressing?300:260, c=pressing?26:13.5;
+    var acc=k*(target-deform)-c*deformVel;
+    deformVel+=acc*dt; deform+=deformVel*dt;
+    if(!pressing && Math.abs(deform)<.001 && Math.abs(deformVel)<.01){ deform=0; deformVel=0; }
+
+    var d=Math.max(-.45,Math.min(1.15,deform));
+    var breathe=1+Math.sin(now/1400)*.016*(pressing?.3:1);
+    var along=(1-.36*d)*breathe;       // squash along press axis
+    var across=(1+.27*d)*breathe;      // stretch across it (volume feel)
+    var deg=axisAngle*180/Math.PI;
+    var wobble=Math.sin(now/90)*Math.min(Math.abs(deformVel),3)*1.1;
+    var shift=-d*13;
+    var ox=Math.cos(axisAngle)*shift, oy=Math.sin(axisAngle)*shift + Math.abs(d)*4;
+    wrap.style.transform=
+      "translate("+ox+"px,"+oy+"px) rotate("+(deg+wobble)+"deg) scale("+along+","+across+") rotate("+(-deg)+"deg)";
+    var sh=1+.22*d;
+    shadow.style.transform="translateX(-50%) scaleX("+sh+")";
+    shadow.style.opacity=String(.85-.3*Math.max(d,0));
+    dent.style.opacity=String(pressing?Math.min(.9,d):0);
+    blush.setAttribute("opacity", String(.45+Math.min(.55,Math.max(0,d)*.75)+(now<happyUntil?.2:0)));
+
+    // face follows state
+    if(now<happyUntil) setFace("happy");
+    else if(d>.42) setFace("squeeze");
+    else setFace("normal");
+
+    // combo timer
+    if(combo>=2){
+      var remain=(comboDeadline-now)/1250;
+      if(remain<=0){ combo=0; comboEl.classList.remove("show"); }
+      else comboBar.style.transform="scaleX("+remain+")";
+    }
+    stepParticles(dt);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ---------- pointer interaction ---------- */
+  function pointerInfo(e){
+    var sr=scene.getBoundingClientRect(), r=stage.getBoundingClientRect();
+    var cx=sr.left+sr.width/2, cy=sr.top+sr.height/2;
+    var dx=e.clientX-cx, dy=e.clientY-cy;
+    var dist=Math.hypot(dx,dy), radius=sr.width/2;
+    return { dx:dx, dy:dy, dist:dist, radius:radius,
+             stageX:e.clientX-r.left, stageY:e.clientY-r.top,
+             sceneX:e.clientX-sr.left, sceneY:e.clientY-sr.top };
+  }
+  function aimAt(info){
+    if(info.dist>info.radius*.16) axisAngle=Math.atan2(info.dy,info.dx);
+    var depth=.62+.38*Math.min(1,info.dist/info.radius);
+    var held=Math.min(1,(performance.now()-pressStart)/420);
+    pressTarget=depth*(.75+.25*held);
+    dent.style.left=info.sceneX+"px"; dent.style.top=info.sceneY+"px";
+  }
+  stage.addEventListener("pointerdown",function(e){
+    e.preventDefault();
+    stage.setPointerCapture && e.pointerId!==undefined && stage.setPointerCapture(e.pointerId);
+    pressing=true; pressStart=performance.now(); lastPointer={x:e.clientX,y:e.clientY,t:pressStart,travel:0};
+    var info=pointerInfo(e); aimAt(info);
+    onSqueeze({x:info.stageX,y:info.stageY});
+  });
+  stage.addEventListener("pointermove",function(e){
+    if(!pressing) return;
+    e.preventDefault();
+    var info=pointerInfo(e); aimAt(info);
+    if(lastPointer){
+      var moved=Math.hypot(e.clientX-lastPointer.x,e.clientY-lastPointer.y);
+      lastPointer.travel+=moved;
+      dragVel=moved;
+      if(lastPointer.travel>110){          // kneading: extra relief + squeak
+        lastPointer.travel=0; relief+=1; reliefNum.textContent=relief;
+        spawnParticle(info.stageX,info.stageY,false);
+        popSound(560+Math.random()*220,.08,"sine"); buzz(6);
+      }
+      lastPointer.x=e.clientX; lastPointer.y=e.clientY;
+    }
+  });
+  function release(e){
+    if(!pressing) return;
+    pressing=false; pressTarget=0; lastPointer=null;
+    boing();   // spring overshoot handled by physics loop
+  }
+  stage.addEventListener("pointerup",release);
+  stage.addEventListener("pointercancel",release);
+  stage.addEventListener("contextmenu",function(e){ e.preventDefault(); });
+
+  /* keyboard squeeze */
+  var keyDown=false;
+  stage.addEventListener("keydown",function(e){
+    if((e.code==="Space"||e.code==="Enter") && !keyDown){
+      e.preventDefault(); keyDown=true;
+      pressing=true; pressStart=performance.now();
+      axisAngle=-Math.PI/2+ (Math.random()-.5)*.7; pressTarget=.92;
+      dent.style.left="50%"; dent.style.top="26%";
+      onSqueeze(null);
+    }
+  });
+  stage.addEventListener("keyup",function(e){
+    if(e.code==="Space"||e.code==="Enter"){ keyDown=false; release(e); }
+  });
+
+  applySkin(0,false);
+  updateHUD(true);
+  setTimeout(function(){ toast("捏捏在等你，快揉揉它"); }, 650);
+})();
+</script>
+</body>
+</html>
